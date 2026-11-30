@@ -17,15 +17,12 @@
       </button>
       <a href="inicial.html" class="flex items-center gap-2.5">
         <svg class="me-2" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
-        <!-- Círculo externo -->
-        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
-        <!-- Anéis concêntricos -->
-        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
-        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
-        <!-- Centro colorido -->
-        <circle cx="50" cy="50" r="12" fill="#d9381e" />
-        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-      </svg>Solaris
+          <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+          <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+          <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+          <circle cx="50" cy="50" r="12" fill="#d9381e" />
+          <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+        </svg>Solaris
       </a>
     </div>
     <span class="text-xs font-mono text-[#d64a2b]">CALENDÁRIO SEMANAL</span>
@@ -113,15 +110,7 @@
       'descanso': { nome: 'Indisponível / Descanso', cls: 'badge-descanso' }
     };
 
-    const agenda = {
-      'Seg-09:00': ['projeto-b', 'reuniao'],
-      'Seg-11:00': ['descanso'],
-      'Ter-14:00': ['reuniao', 'projeto-b'],
-      'Qua-09:00': ['projeto-b'],
-      'Qua-16:00': ['descanso'],
-      'Qui-11:00': ['reuniao'],
-      'Sex-14:00': ['projeto-b', 'descanso']
-    };
+    let slotsAgenda = [];
 
     function renderGrade() {
       const tbody = document.getElementById('grade-calendario');
@@ -132,19 +121,18 @@
         tr.innerHTML = `<td class="py-3 px-3 font-mono font-bold text-[#ebd6bf]/80">${hora}</td>`;
 
         dias.forEach((dia) => {
-          const chave = `${dia}-${hora}`;
-          const itens = agenda[chave] || [];
+          const itens = slotsAgenda.filter((s) => s.dia === dia && s.hora === hora);
           const td = document.createElement('td');
           td.className = 'py-2.5 px-2 align-top';
 
           const wrapper = document.createElement('div');
           wrapper.className = 'space-y-1.5 min-h-[68px] p-1.5 rounded bg-[#0c0505]/70 border border-[#ebd6bf]/10';
 
-          itens.forEach((tipo, idx) => {
-            const info = rotulos[tipo];
+          itens.forEach((slot) => {
+            const info = rotulos[slot.tipo] || { nome: slot.tipo, cls: 'badge-reuniao' };
             const tag = document.createElement('div');
             tag.className = `px-2 py-1 rounded text-[11px] font-semibold flex items-center justify-between ${info.cls}`;
-            tag.innerHTML = `<span>${info.nome}</span><button type="button" onclick="removerItem('${chave}', ${idx})" class="ml-1 opacity-75 hover:opacity-100 cursor-pointer">&times;</button>`;
+            tag.innerHTML = `<span>${info.nome}</span><button type="button" onclick="removerItem(${slot.id})" class="ml-1 opacity-75 hover:opacity-100 cursor-pointer">&times;</button>`;
             wrapper.appendChild(tag);
           });
 
@@ -156,21 +144,35 @@
       });
     }
 
-    function adicionarSlot(event) {
+    async function carregarCalendario() {
+      const resp = await fetch('/api/calendar');
+      if (resp.ok) {
+        slotsAgenda = await resp.json();
+        renderGrade();
+      }
+    }
+
+    async function adicionarSlot(event) {
       event.preventDefault();
       const dia = document.getElementById('dia-select').value;
       const hora = document.getElementById('hora-select').value;
       const tipo = document.getElementById('tipo-select').value;
-      const chave = `${dia}-${hora}`;
-      agenda[chave] = agenda[chave] || [];
-      if (agenda[chave].length >= 3) agenda[chave].shift();
-      agenda[chave].push(tipo);
-      renderGrade();
+
+      const resp = await fetch('/api/calendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dia, hora, tipo })
+      });
+      if (resp.ok) {
+        await carregarCalendario();
+      }
     }
 
-    function removerItem(chave, index) {
-      agenda[chave].splice(index, 1);
-      renderGrade();
+    async function removerItem(id) {
+      const resp = await fetch(`/api/calendar/${id}`, { method: 'DELETE' });
+      if (resp.ok) {
+        await carregarCalendario();
+      }
     }
 
     function toggleSidebarMobile() {
@@ -179,7 +181,7 @@
       side.classList.toggle('flex');
     }
 
-    renderGrade();
+    carregarCalendario();
   </script>
 </body>
 </html>

@@ -2,8 +2,11 @@ CREATE TABLE IF NOT EXISTS usuarios (
   id SERIAL PRIMARY KEY,
   nome VARCHAR(120) NOT NULL,
   email VARCHAR(160) UNIQUE NOT NULL,
+  senha_hash TEXT,
   avatar_url TEXT
 );
+
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS senha_hash TEXT;
 
 CREATE TABLE IF NOT EXISTS aneis_progresso (
   id SERIAL PRIMARY KEY,

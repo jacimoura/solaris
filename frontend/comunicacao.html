@@ -17,15 +17,12 @@
       </button>
       <a href="inicial.html" class="flex items-center gap-2.5">
         <svg class="me-2" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
-        <!-- Círculo externo -->
-        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
-        <!-- Anéis concêntricos -->
-        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
-        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
-        <!-- Centro colorido -->
-        <circle cx="50" cy="50" r="12" fill="#d9381e" />
-        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-      </svg>Solaris
+          <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+          <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+          <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+          <circle cx="50" cy="50" r="12" fill="#d9381e" />
+          <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+        </svg>Solaris
       </a>
     </div>
     <span class="text-xs font-mono text-[#d64a2b]">COMUNICAÇÕES</span>
@@ -63,16 +60,7 @@
 
       <!-- Painel Chat -->
       <section id="painel-chat" class="solar-card rounded-xl p-5 space-y-4">
-        <div id="mensagens-chat" class="space-y-3 max-h-80 overflow-y-auto pr-1">
-          <div class="p-3 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/10 text-xs">
-            <span class="font-mono text-[#d64a2b] font-bold">Lucas (Infra) • 14:12</span>
-            <p class="mt-1">HPA validado no cluster de teste; latência p95 em 42ms.</p>
-          </div>
-          <div class="p-3 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/10 text-xs">
-            <span class="font-mono text-[#ebd6bf] font-bold">Camila • 14:15</span>
-            <p class="mt-1">Perfeito! Vou anexar os prints do Grafana na pasta de evidências.</p>
-          </div>
-        </div>
+        <div id="mensagens-chat" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
 
         <form onsubmit="enviarChat(event)" class="flex gap-2">
           <input id="input-chat" type="text" required placeholder="Digite uma mensagem para a equipe Solaris..." class="solar-input flex-1 px-3 py-2 rounded-md text-xs" />
@@ -82,16 +70,7 @@
 
       <!-- Painel E-mail -->
       <section id="painel-email" class="solar-card rounded-xl p-5 space-y-4 hidden">
-        <div id="lista-emails" class="space-y-2.5 text-xs">
-          <div class="p-3 rounded-lg bg-[#0c0505] border border-[#d64a2b]/40">
-            <div class="flex justify-between font-mono text-[11px] text-[#d64a2b]">
-              <span>De: arquitetura@solaris.io</span>
-              <span>Hoje, 10:40</span>
-            </div>
-            <p class="font-bold mt-1">Assunto: Revisão da Arquitetura de 3 Camadas e HA</p>
-            <p class="text-[#ebd6bf]/75 mt-1">Lembrete de incluir diagrama, logs e dashboards na entrega final de 04/12.</p>
-          </div>
-        </div>
+        <div id="lista-emails" class="space-y-2.5 text-xs"></div>
 
         <form onsubmit="enviarEmail(event)" class="space-y-2.5 pt-2 border-t border-[#ebd6bf]/10">
           <input id="email-para" type="email" required placeholder="Para (ex: squad@solaris.io)" class="solar-input w-full px-3 py-2 rounded-md text-xs" />
@@ -104,6 +83,9 @@
   </div>
 
   <script>
+    const usuarioSessao = JSON.parse(localStorage.getItem('solaris_usuario') || 'null');
+    const autorPadrao = usuarioSessao?.nome || 'Usuário Solaris';
+
     function trocarAba(aba) {
       document.getElementById('painel-chat').classList.toggle('hidden', aba !== 'chat');
       document.getElementById('painel-email').classList.toggle('hidden', aba !== 'email');
@@ -113,40 +95,80 @@
       document.getElementById('tab-email').classList.toggle('border-[#ebd6bf]/20', aba !== 'email');
     }
 
-    function enviarChat(event) {
-      event.preventDefault();
-      const input = document.getElementById('input-chat');
-      const box = document.getElementById('mensagens-chat');
-      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      box.innerHTML += `
-        <div class="p-3 rounded-lg bg-[#0c0505] border border-[#d64a2b]/40 text-xs">
-          <span class="font-mono text-[#d64a2b] font-bold">Você • ${hora}</span>
-          <p class="mt-1">${input.value}</p>
-        </div>
-      `;
-      input.value = '';
-      box.scrollTop = box.scrollHeight;
+    async function carregarComunicacoes() {
+      const [chatResp, mailResp] = await Promise.all([
+        fetch('/api/comms/chat'),
+        fetch('/api/comms/emails')
+      ]);
+
+      if (chatResp.ok) {
+        const msgs = await chatResp.json();
+        const box = document.getElementById('mensagens-chat');
+        box.innerHTML = '';
+        msgs.forEach((m) => {
+          const hora = m.criado_em
+            ? new Date(m.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          box.innerHTML += `
+            <div class="p-3 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/10 text-xs">
+              <span class="font-mono text-[#d64a2b] font-bold">${m.autor}${hora ? ` • ${hora}` : ''}</span>
+              <p class="mt-1">${m.conteudo}</p>
+            </div>
+          `;
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      if (mailResp.ok) {
+        const emails = await mailResp.json();
+        const lista = document.getElementById('lista-emails');
+        lista.innerHTML = '';
+        emails.forEach((em) => {
+          lista.innerHTML += `
+            <div class="p-3 rounded-lg bg-[#0c0505] border border-[#d64a2b]/40">
+              <div class="flex justify-between font-mono text-[11px] text-[#d64a2b]">
+                <span>Para: ${em.destinatario}</span>
+              </div>
+              <p class="font-bold mt-1">Assunto: ${em.assunto}</p>
+              <p class="text-[#ebd6bf]/75 mt-1">${em.corpo}</p>
+            </div>
+          `;
+        });
+      }
     }
 
-    function enviarEmail(event) {
+    async function enviarChat(event) {
       event.preventDefault();
-      const para = document.getElementById('email-para').value;
-      const assunto = document.getElementById('email-assunto').value;
-      const corpo = document.getElementById('email-corpo').value;
-      const lista = document.getElementById('lista-emails');
+      const input = document.getElementById('input-chat');
+      const conteudo = input.value.trim();
+      if (!conteudo) return;
 
-      lista.innerHTML = `
-        <div class="p-3 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/20">
-          <div class="flex justify-between font-mono text-[11px] text-[#ebd6bf]/70">
-            <span>Para: ${para}</span>
-            <span>Agora</span>
-          </div>
-          <p class="font-bold mt-1">Assunto: ${assunto}</p>
-          <p class="text-[#ebd6bf]/75 mt-1">${corpo}</p>
-        </div>
-      ` + lista.innerHTML;
+      const resp = await fetch('/api/comms/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autor: autorPadrao, conteudo })
+      });
+      if (resp.ok) {
+        input.value = '';
+        await carregarComunicacoes();
+      }
+    }
 
-      event.target.reset();
+    async function enviarEmail(event) {
+      event.preventDefault();
+      const destinatario = document.getElementById('email-para').value.trim();
+      const assunto = document.getElementById('email-assunto').value.trim();
+      const corpo = document.getElementById('email-corpo').value.trim();
+
+      const resp = await fetch('/api/comms/emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ destinatario, assunto, corpo })
+      });
+      if (resp.ok) {
+        event.target.reset();
+        await carregarComunicacoes();
+      }
     }
 
     function toggleSidebarMobile() {
@@ -154,6 +176,8 @@
       side.classList.toggle('hidden');
       side.classList.toggle('flex');
     }
+
+    carregarComunicacoes();
   </script>
 </body>
 </html>

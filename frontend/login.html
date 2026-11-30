@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solaris — Acesso &amp; Cadastro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col">
+  <!-- Barra Superior -->
+  <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0">
+    <a href="login.html" class="flex items-center gap-2.5 font-semibold tracking-wide">
+      <svg width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+        <circle cx="50" cy="50" r="12" fill="#d9381e" />
+        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+      </svg>
+      <span>Solaris</span>
+    </a>
+    <span class="text-xs font-mono text-[#d64a2b]">AUTENTICAÇÃO</span>
+  </header>
+
+  <!-- Conteúdo Central -->
+  <main class="flex-1 flex items-center justify-center p-5">
+    <div class="w-full max-w-md solar-card rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="mx-auto w-14 h-14 rounded-full bg-[#0c0505] border-2 border-[#d64a2b] flex items-center justify-center shadow-[0_0_20px_rgba(214,74,43,0.4)]">
+          <svg width="28" height="28" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="#ebd6bf" stroke-width="4" fill="none" />
+            <circle cx="50" cy="50" r="24" stroke="#d64a2b" stroke-width="5" fill="none" />
+            <circle cx="50" cy="50" r="9" fill="#d64a2b" />
+          </svg>
+        </div>
+        <p class="text-[11px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris • Workspace</p>
+        <h1 id="titulo-auth" class="text-2xl font-bold">Entrar na sua conta</h1>
+        <p id="subtitulo-auth" class="text-xs text-[#ebd6bf]/70">
+          Acesse seus projetos, calendário, relatórios e anotações.
+        </p>
+      </div>
+
+      <!-- Alternância Login / Cadastro -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/15 text-xs font-mono">
+        <button
+          type="button"
+          id="tab-login"
+          onclick="setModo('login')"
+          class="py-2 rounded-md font-bold uppercase bg-[#170c0c] border border-[#d64a2b] text-[#ebd6bf] cursor-pointer transition-colors"
+        >
+          Entrar
+        </button>
+        <button
+          type="button"
+          id="tab-register"
+          onclick="setModo('register')"
+          class="py-2 rounded-md font-bold uppercase border border-transparent text-[#ebd6bf]/65 hover:text-[#ebd6bf] cursor-pointer transition-colors"
+        >
+          Criar conta
+        </button>
+      </div>
+
+      <!-- Formulário -->
+      <form id="form-auth" onsubmit="handleSubmit(event)" class="space-y-4">
+        <div id="campo-nome" class="hidden space-y-1.5">
+          <label for="input-nome" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">Nome completo</label>
+          <input
+            id="input-nome"
+            type="text"
+            placeholder="Ex: Camila Mendes"
+            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="input-email" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">E-mail</label>
+          <input
+            id="input-email"
+            type="email"
+            required
+            placeholder="camila@solaris.io"
+            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="input-senha" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">Senha</label>
+          <input
+            id="input-senha"
+            type="password"
+            required
+            placeholder="Mínimo de 8 caracteres"
+            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
+          />
+        </div>
+
+        <p id="feedback-auth" class="text-xs font-mono min-h-[18px] text-center text-[#ebd6bf]/80"></p>
+
+        <button
+          id="btn-submit"
+          type="submit"
+          class="btn-solar w-full py-2.5 px-4 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          Entrar no Solaris
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-[#ebd6bf]/10 flex items-center justify-between text-xs font-mono text-[#ebd6bf]/60">
+        <span>PostgreSQL + Microsserviços</span>
+        <a href="inicial.html" class="hover:text-[#d64a2b] transition-colors">Ir ao painel &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let modoAtual = 'login';
+
+    function setModo(novoModo) {
+      modoAtual = novoModo;
+      const isRegister = modoAtual === 'register';
+
+      document.getElementById('campo-nome').classList.toggle('hidden', !isRegister);
+      document.getElementById('input-nome').required = isRegister;
+
+      document.getElementById('titulo-auth').textContent = isRegister
+        ? 'Criar nova conta'
+        : 'Entrar na sua conta';
+      document.getElementById('subtitulo-auth').textContent = isRegister
+        ? 'Cadastre seu usuário para salvar seu perfil e dados no banco.'
+        : 'Acesse seus projetos, calendário, relatórios e anotações.';
+      document.getElementById('btn-submit').textContent = isRegister
+        ? 'Cadastrar e entrar'
+        : 'Entrar no Solaris';
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+
+      tabLogin.classList.toggle('bg-[#170c0c]', !isRegister);
+      tabLogin.classList.toggle('border-[#d64a2b]', !isRegister);
+      tabLogin.classList.toggle('border-transparent', isRegister);
+      tabLogin.classList.toggle('text-[#ebd6bf]', !isRegister);
+      tabLogin.classList.toggle('text-[#ebd6bf]/65', isRegister);
+
+      tabReg.classList.toggle('bg-[#170c0c]', isRegister);
+      tabReg.classList.toggle('border-[#d64a2b]', isRegister);
+      tabReg.classList.toggle('border-transparent', !isRegister);
+      tabReg.classList.toggle('text-[#ebd6bf]', isRegister);
+      tabReg.classList.toggle('text-[#ebd6bf]/65', !isRegister);
+
+      setFeedback('');
+    }
+
+    function setFeedback(mensagem, isErro = false) {
+      const el = document.getElementById('feedback-auth');
+      el.textContent = mensagem;
+      el.classList.toggle('text-[#ff6b4a]', isErro);
+      el.classList.toggle('text-[#ebd6bf]/80', !isErro);
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+
+      const nome = document.getElementById('input-nome').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      const senha = document.getElementById('input-senha').value;
+      const btnSubmit = document.getElementById('btn-submit');
+
+      if (modoAtual === 'register' && senha.length < 8) {
+        setFeedback('A senha deve ter pelo menos 8 caracteres.', true);
+        return;
+      }
+
+      const endpoint = modoAtual === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload = modoAtual === 'register'
+        ? { nome, email, senha }
+        : { email, senha };
+
+      btnSubmit.disabled = true;
+      setFeedback('Validando credenciais...');
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+          const mensagemErro = data.error || (
+            modoAtual === 'register'
+              ? 'Não foi possível concluir o cadastro. Verifique se o e-mail já está em uso.'
+              : 'E-mail ou senha incorretos. Confira suas credenciais.'
+          );
+          setFeedback(mensagemErro, true);
+          return;
+        }
+
+        if (data.usuario) {
+          localStorage.setItem('solaris_usuario', JSON.stringify(data.usuario));
+        }
+
+        setFeedback(
+          modoAtual === 'register'
+            ? 'Conta criada com sucesso! Redirecionando...'
+            : 'Login realizado! Redirecionando...'
+        );
+
+        setTimeout(() => {
+          window.location.href = 'inicial.html';
+        }, 500);
+      } catch (_) {
+        setFeedback('Erro de conexão com o servidor. Tente novamente.', true);
+      } finally {
+        btnSubmit.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

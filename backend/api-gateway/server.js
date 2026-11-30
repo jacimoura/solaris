@@ -51,7 +51,7 @@ app.get('/metrics', async (req, res) => {
 app.use(createProxyMiddleware({
   target: TIME_SERVICE_URL,
   changeOrigin: true,
-  pathFilter: ['/api/overview', '/api/calendar', '/api/stats']
+  pathFilter: ['/api/auth', '/api/overview', '/api/calendar', '/api/stats']
 }));
 
 app.use(createProxyMiddleware({

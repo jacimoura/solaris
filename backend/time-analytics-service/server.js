@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const { Pool } = require('pg');
 const client = require('prom-client');
 
@@ -6,7 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const SERVICE_NAME = 'time-analytics-service';
 
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 // Métricas Prometheus
 const register = new client.Registry();
@@ -44,6 +45,22 @@ function logJson(level, msg, extra = {}) {
   }));
 }
 
+function hashSenha(senha) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(senha, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verificarSenha(senha, armazenado) {
+  if (!armazenado || !armazenado.includes(':')) return false;
+  const [salt, hashOriginal] = armazenado.split(':');
+  const hashTeste = crypto.scryptSync(senha, salt, 64).toString('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(hashOriginal, 'hex'),
+    Buffer.from(hashTeste, 'hex')
+  );
+}
+
 app.use((req, res, next) => {
   const end = httpRequestDuration.startTimer({ service: SERVICE_NAME, method: req.method, route: req.path });
   res.on('finish', () => {
@@ -76,22 +93,81 @@ app.get('/metrics', async (req, res) => {
   res.end(await register.metrics());
 });
 
+// Autenticação: Cadastro e Login
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { nome, email, senha } = req.body || {};
+    if (!nome || !email || !senha || senha.length < 8) {
+      return res.status(400).json({ error: 'Nome, email e senha (mínimo 8 caracteres) são obrigatórios' });
+    }
+
+    const emailNorm = email.trim().toLowerCase();
+    const existente = await pool.query('SELECT id FROM usuarios WHERE email = $1', [emailNorm]);
+    if (existente.rows.length > 0) {
+      return res.status(409).json({ error: 'Este email já está cadastrado' });
+    }
+
+    const senhaHash = hashSenha(senha);
+    const created = await pool.query(
+      'INSERT INTO usuarios (nome, email, senha_hash) VALUES ($1, $2, $3) RETURNING id, nome, email, avatar_url',
+      [nome.trim(), emailNorm, senhaHash]
+    );
+    res.status(201).json({ usuario: created.rows[0] });
+  } catch (err) {
+    logJson('ERROR', 'Register failed', { error: err.message });
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, senha } = req.body || {};
+    if (!email || !senha) {
+      return res.status(400).json({ error: 'Email e senha são obrigatórios' });
+    }
+
+    const emailNorm = email.trim().toLowerCase();
+    const found = await pool.query(
+      'SELECT id, nome, email, avatar_url, senha_hash FROM usuarios WHERE email = $1 LIMIT 1',
+      [emailNorm]
+    );
+
+    if (found.rows.length === 0) {
+      return res.status(401).json({ error: 'Credenciais inválidas' });
+    }
+
+    const user = found.rows[0];
+    if (user.senha_hash && !verificarSenha(senha, user.senha_hash)) {
+      return res.status(401).json({ error: 'Credenciais inválidas' });
+    }
+
+    const { senha_hash, ...usuarioSeguro } = user;
+    res.json({ usuario: usuarioSeguro });
+  } catch (err) {
+    logJson('ERROR', 'Login failed', { error: err.message });
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Página Inicial: Usuário e 3 anéis
 app.get('/api/overview', async (req, res) => {
-  const userRes = await pool.query('SELECT id, nome, email, avatar_url FROM usuarios LIMIT 1');
-  const ringsRes = await pool.query('SELECT proj_a, proj_b, proj_c FROM aneis_progresso LIMIT 1');
+  const userRes = await pool.query('SELECT id, nome, email, avatar_url FROM usuarios ORDER BY id ASC LIMIT 1');
+  const ringsRes = await pool.query('SELECT proj_a, proj_b, proj_c FROM aneis_progresso ORDER BY id ASC LIMIT 1');
   res.json({
-    usuario: userRes.rows[0] || { nome: 'Nome do Usuário' },
-    aneis: ringsRes.rows[0] || { proj_a: 75, proj_b: 40, proj_c: 15 }
+    usuario: userRes.rows[0] || { nome: 'Usuário Solaris' },
+    aneis: ringsRes.rows[0] || { proj_a: 0, proj_b: 0, proj_c: 0 }
   });
 });
 
 app.put('/api/overview/user', async (req, res) => {
-  const { nome, avatar_url } = req.body;
-  const result = await pool.query(
-    'UPDATE usuarios SET nome = COALESCE($1, nome), avatar_url = COALESCE($2, avatar_url) WHERE id = (SELECT id FROM usuarios LIMIT 1) RETURNING *',
-    [nome, avatar_url]
-  );
+  const { id, nome, email, avatar_url } = req.body;
+  const targetQuery = id
+    ? 'UPDATE usuarios SET nome = COALESCE($1, nome), email = COALESCE($2, email), avatar_url = COALESCE($3, avatar_url) WHERE id = $4 RETURNING id, nome, email, avatar_url'
+    : 'UPDATE usuarios SET nome = COALESCE($1, nome), email = COALESCE($2, email), avatar_url = COALESCE($3, avatar_url) WHERE id = (SELECT id FROM usuarios ORDER BY id ASC LIMIT 1) RETURNING id, nome, email, avatar_url';
+  const params = id
+    ? [nome || null, email || null, avatar_url || null, id]
+    : [nome || null, email || null, avatar_url || null];
+  const result = await pool.query(targetQuery, params);
   res.json(result.rows[0]);
 });
 
@@ -147,6 +223,23 @@ app.get('/api/stats/projects', async (req, res) => {
   const params = importancia && importancia !== 'todas' ? [importancia] : [];
   const result = await pool.query(query, params);
   res.json(result.rows);
+});
+
+app.post('/api/stats/projects', async (req, res) => {
+  const { nome, importancia, prazo, tarefas_concluidas, tarefas_total } = req.body;
+  if (!nome || !prazo) {
+    return res.status(400).json({ error: 'Nome e prazo são obrigatórios' });
+  }
+  const imp = ['Crítica', 'Alta', 'Média'].includes(importancia) ? importancia : 'Média';
+  const total = Math.max(1, Number(tarefas_total) || 10);
+  const concluidas = Math.min(total, Math.max(0, Number(tarefas_concluidas) || 0));
+
+  const inserted = await pool.query(
+    `INSERT INTO projetos (nome, importancia, prazo, tarefas_concluidas, tarefas_total)
+     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+    [nome.trim(), imp, prazo.trim(), concluidas, total]
+  );
+  res.status(201).json(inserted.rows[0]);
 });
 
 app.post('/api/stats/projects/:id/increment-task', async (req, res) => {

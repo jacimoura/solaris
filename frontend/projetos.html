@@ -17,15 +17,12 @@
       </button>
       <a href="inicial.html" class="flex items-center gap-2.5">
         <svg class="me-2" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
-        <!-- Círculo externo -->
-        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
-        <!-- Anéis concêntricos -->
-        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
-        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
-        <!-- Centro colorido -->
-        <circle cx="50" cy="50" r="12" fill="#d9381e" />
-        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-      </svg>Solaris
+          <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+          <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+          <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+          <circle cx="50" cy="50" r="12" fill="#d9381e" />
+          <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+        </svg>Solaris
       </a>
     </div>
     <span class="text-xs font-mono text-[#d64a2b]">PROJETOS</span>
@@ -59,79 +56,110 @@
         </select>
       </header>
 
+      <!-- Formulário para criar novo projeto no PostgreSQL -->
+      <form onsubmit="criarProjeto(event)" class="solar-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input id="novo-proj-nome" type="text" required placeholder="Nome do projeto" class="solar-input sm:col-span-2 px-3 py-2 rounded-md text-xs" />
+        <select id="novo-proj-imp" class="solar-input px-3 py-2 rounded-md text-xs">
+          <option value="Crítica">Crítica</option>
+          <option value="Alta">Alta</option>
+          <option value="Média">Média</option>
+        </select>
+        <input id="novo-proj-prazo" type="text" required placeholder="Prazo (ex: 18/12)" class="solar-input px-3 py-2 rounded-md text-xs" />
+        <div class="flex gap-2">
+          <input id="novo-proj-total" type="number" min="1" value="10" required title="Total de tarefas" class="solar-input w-20 px-2.5 py-2 rounded-md text-xs" />
+          <button type="submit" class="btn-solar flex-1 py-2 px-3 rounded-md text-xs font-bold uppercase cursor-pointer">
+            Criar
+          </button>
+        </div>
+      </form>
+
       <section id="grid-projetos" class="grid grid-cols-1 md:grid-cols-2 gap-5"></section>
     </main>
   </div>
 
   <script>
-    const projetos = [
-      {
-        nome: 'Projeto A — Cluster Kubernetes HA',
-        importancia: 'Crítica',
-        prazo: '02/12',
-        tarefasConcluidas: 18,
-        tarefasTotal: 22
-      },
-      {
-        nome: 'Projeto B — Observabilidade Prometheus & Grafana',
-        importancia: 'Alta',
-        prazo: '04/12',
-        tarefasConcluidas: 11,
-        tarefasTotal: 16
-      },
-      {
-        nome: 'Projeto C — Gateway de Comunicações',
-        importancia: 'Média',
-        prazo: '10/12',
-        tarefasConcluidas: 7,
-        tarefasTotal: 14
-      },
-      {
-        nome: 'Projeto D — Otimização de Custos Cloud',
-        importancia: 'Alta',
-        prazo: '15/12',
-        tarefasConcluidas: 5,
-        tarefasTotal: 10
-      }
-    ];
+    let projetos = [];
 
-    function renderProjetos() {
+    async function renderProjetos() {
       const filtro = document.getElementById('filtro-importancia').value;
+      const url = filtro === 'todas'
+        ? '/api/stats/projects'
+        : `/api/stats/projects?importancia=${encodeURIComponent(filtro)}`;
+
+      const resp = await fetch(url);
+      projetos = resp.ok ? await resp.json() : [];
+
       const container = document.getElementById('grid-projetos');
       container.innerHTML = '';
 
-      projetos
-        .filter((p) => filtro === 'todas' || p.importancia === filtro)
-        .forEach((p) => {
-          const pct = Math.round((p.tarefasConcluidas / p.tarefasTotal) * 100);
-          container.innerHTML += `
-            <article class="solar-card rounded-xl p-5 space-y-4">
-              <div class="flex items-start justify-between gap-2">
-                <h2 class="font-bold text-base">${p.nome}</h2>
-                <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#d64a2b]/20 border border-[#d64a2b] text-[#ebd6bf]">${p.importancia}</span>
-              </div>
+      if (projetos.length === 0) {
+        container.innerHTML = '<p class="text-xs font-mono text-[#ebd6bf]/65 col-span-full">Nenhum projeto encontrado no banco de dados.</p>';
+        return;
+      }
 
-              <div class="grid grid-cols-3 gap-2 text-xs font-mono bg-[#0c0505] p-3 rounded-lg border border-[#ebd6bf]/10">
-                <div>
-                  <span class="text-[#ebd6bf]/55 block text-[10px]">PRAZO</span>
-                  <strong class="text-[#ebd6bf]">${p.prazo}</strong>
-                </div>
-                <div>
-                  <span class="text-[#ebd6bf]/55 block text-[10px]">TAREFAS</span>
-                  <strong class="text-[#d64a2b]">${p.tarefasConcluidas}/${p.tarefasTotal}</strong>
-                </div>
-                <div>
-                  <span class="text-[#ebd6bf]/55 block text-[10px]">ANDAMENTO</span>
-                  <strong class="text-[#ebd6bf]">${pct}%</strong>
-                </div>
-              </div>
+      projetos.forEach((p) => {
+        const pct = p.tarefas_total ? Math.round((p.tarefas_concluidas / p.tarefas_total) * 100) : 0;
+        container.innerHTML += `
+          <article class="solar-card rounded-xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-bold text-base">${p.nome}</h2>
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#d64a2b]/20 border border-[#d64a2b] text-[#ebd6bf]">${p.importancia}</span>
+            </div>
 
-              <div class="w-full h-2.5 rounded-full bg-[#0c0505] overflow-hidden">
-                <div class="h-full bg-[#d64a2b] transition-all duration-500" style="width: ${pct}%"></div>
+            <div class="grid grid-cols-3 gap-2 text-xs font-mono bg-[#0c0505] p-3 rounded-lg border border-[#ebd6bf]/10">
+              <div>
+                <span class="text-[#ebd6bf]/55 block text-[10px]">PRAZO</span>
+                <strong class="text-[#ebd6bf]">${p.prazo}</strong>
               </div>
-            </article>
-          `;
-        });
+              <div>
+                <span class="text-[#ebd6bf]/55 block text-[10px]">TAREFAS</span>
+                <strong class="text-[#d64a2b]">${p.tarefas_concluidas}/${p.tarefas_total}</strong>
+              </div>
+              <div>
+                <span class="text-[#ebd6bf]/55 block text-[10px]">ANDAMENTO</span>
+                <strong class="text-[#ebd6bf]">${pct}%</strong>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-[#0c0505] overflow-hidden">
+              <div class="h-full bg-[#d64a2b] transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="concluirTarefa(${p.id})" class="px-3 py-1 rounded bg-[#0c0505] border border-[#d64a2b]/60 hover:border-[#d64a2b] text-[11px] font-mono cursor-pointer">
+                +1 tarefa concluída
+              </button>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    async function criarProjeto(event) {
+      event.preventDefault();
+      const nome = document.getElementById('novo-proj-nome').value.trim();
+      const importancia = document.getElementById('novo-proj-imp').value;
+      const prazo = document.getElementById('novo-proj-prazo').value.trim();
+      const tarefas_total = Number(document.getElementById('novo-proj-total').value) || 10;
+
+      const resp = await fetch('/api/stats/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, importancia, prazo, tarefas_concluidas: 0, tarefas_total })
+      });
+
+      if (resp.ok) {
+        event.target.reset();
+        document.getElementById('novo-proj-total').value = 10;
+        await renderProjetos();
+      }
+    }
+
+    async function concluirTarefa(id) {
+      const resp = await fetch(`/api/stats/projects/${id}/increment-task`, { method: 'POST' });
+      if (resp.ok) {
+        await renderProjetos();
+      }
     }
 
     function toggleSidebarMobile() {
