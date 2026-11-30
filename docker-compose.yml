@@ -1,11 +1,7 @@
 services:
-  # ==========================================
-  # CAMADA 3: BANCO DE DADOS (POSTGRESQL)
-  # ==========================================
   postgres-db:
     image: postgres:16-alpine
     container_name: solaris-postgres
-    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-solaris_db}
       POSTGRES_USER: ${DB_USER:-solaris}
@@ -15,23 +11,19 @@ services:
     volumes:
       - solaris_pgdata:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-solaris} -d ${DB_NAME:-solaris_db}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
     networks:
       - solaris-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-solaris} -d ${DB_NAME:-solaris_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # ==========================================
-  # CAMADA 2: BACKEND (MICROSSERVIÇOS)
-  # ==========================================
   time-analytics-service:
     build:
       context: ./backend/time-analytics-service
-      dockerfile: Dockerfile
+    image: solaris-time-analytics-service:latest
     container_name: solaris-time-service
-    restart: unless-stopped
     environment:
       PORT: 3001
       DB_HOST: ${DB_HOST:-postgres-db}
@@ -44,20 +36,19 @@ services:
     depends_on:
       postgres-db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
     networks:
       - solaris-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   comms-notes-service:
     build:
-      context: ./backend/comms-note-service
-      dockerfile: Dockerfile
+      context: ./backend/comms-notes-service
+    image: solaris-comms-notes-service:latest
     container_name: solaris-comms-service
-    restart: unless-stopped
     environment:
       PORT: 3002
       DB_HOST: ${DB_HOST:-postgres-db}
@@ -70,24 +61,23 @@ services:
     depends_on:
       postgres-db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3002/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
     networks:
       - solaris-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3002/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   api-gateway:
     build:
       context: ./backend/api-gateway
-      dockerfile: Dockerfile
+    image: solaris-api-gateway:latest
     container_name: solaris-api-gateway
-    restart: unless-stopped
     environment:
       PORT: 8080
-      TIME_SERVICE_URL: http://time-analytics-service:3001
-      COMMS_SERVICE_URL: http://comms-notes-service:3002
+      TIME_SERVICE_URL: ${TIME_SERVICE_URL:-http://time-analytics-service:3001}
+      COMMS_SERVICE_URL: ${COMMS_SERVICE_URL:-http://comms-notes-service:3002}
     ports:
       - "8080:8080"
     depends_on:
@@ -95,39 +85,36 @@ services:
         condition: service_healthy
       comms-notes-service:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
     networks:
       - solaris-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
-  # ==========================================
-  # CAMADA 1: FRONTEND (NGINX + HTML/CSS/JS)
-  # ==========================================
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+    image: solaris-frontend:latest
     container_name: solaris-frontend
-    restart: unless-stopped
     ports:
-      - "3000:80"
+      - "${FRONTEND_PORT:-8081}:80"
     depends_on:
       api-gateway:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:80/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
     networks:
       - solaris-net
-
-volumes:
-  solaris_pgdata:
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 networks:
   solaris-net:
-    driver: bridge
+    name: solaris_solaris-net
+
+volumes:
+  solaris_pgdata:
+    name: solaris_solaris_pgdata

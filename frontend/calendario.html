@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solaris — Calendário</title>
+  <title>Solaris — Grade Orbital</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col">
+<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
   <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-3">
       <button type="button" onclick="toggleSidebarMobile()" class="lg:hidden p-1.5 rounded hover:bg-[#0c0505] text-[#ebd6bf]/80 cursor-pointer" aria-label="Abrir menu">
@@ -15,29 +15,30 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <a href="inicial.html" class="flex items-center gap-2.5">
-        <svg class="me-2" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+      <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
+        <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
           <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
           <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
           <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
           <circle cx="50" cy="50" r="12" fill="#d9381e" />
           <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-        </svg>Solaris
+        </svg>
+        <span>Solaris</span>
       </a>
     </div>
-    <span class="text-xs font-mono text-[#d64a2b]">CALENDÁRIO SEMANAL</span>
+    <span class="text-xs font-mono text-[#d64a2b]">CALENDÁRIO OPERACIONAL</span>
   </header>
 
   <div class="flex-1 flex flex-col lg:flex-row">
     <aside id="sidebar-esq" class="hidden lg:flex lg:w-52 bg-[#170c0c] border-b lg:border-b-0 lg:border-r border-[#ebd6bf]/15 flex-col shrink-0">
       <nav class="p-2 space-y-1 text-sm">
-        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">painel</a>
-        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">projetos</a>
-        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">relatórios</a>
-        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">equipe</a>
+        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">painel</a>
+        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">projetos</a>
+        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">relatórios</a>
+        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">equipe</a>
         <div class="pt-3 mt-3 border-t border-[#ebd6bf]/10 space-y-1 text-xs">
-          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf]">calendário</a>
-          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">notebook / sketch</a>
+          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded-md bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf]">calendário</a>
+          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">notebook / sketch</a>
         </div>
       </nav>
     </aside>
@@ -45,8 +46,8 @@
     <main class="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full space-y-6">
       <header class="solar-card rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <p class="text-[11px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris • Alocação por Faixa</p>
-          <h1 class="text-2xl font-bold">Calendário de Atividades</h1>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Janela de Turnos</p>
+          <h1 class="text-2xl font-bold">Grade Semanal de Operações</h1>
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-mono">
           <span class="px-2.5 py-1 rounded badge-projeto-b">Projeto B</span>
@@ -78,7 +79,7 @@
         </select>
 
         <button type="submit" class="btn-solar py-2 px-4 rounded-md text-xs font-bold uppercase tracking-wider cursor-pointer">
-          Alocar no Horário
+          Alocar no Setor
         </button>
       </form>
 
@@ -86,7 +87,7 @@
         <table class="w-full min-w-[780px] text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-[#ebd6bf]/15 font-mono text-[#d64a2b]">
-              <th class="py-3 px-3 w-24">Horário</th>
+              <th class="py-3 px-3 w-24">Ciclo</th>
               <th class="py-3 px-3">Seg</th>
               <th class="py-3 px-3">Ter</th>
               <th class="py-3 px-3">Qua</th>
@@ -126,7 +127,7 @@
           td.className = 'py-2.5 px-2 align-top';
 
           const wrapper = document.createElement('div');
-          wrapper.className = 'space-y-1.5 min-h-[68px] p-1.5 rounded bg-[#0c0505]/70 border border-[#ebd6bf]/10';
+          wrapper.className = 'space-y-1.5 min-h-[68px] p-1.5 rounded-md bg-[#0c0505]/70 border border-[#ebd6bf]/10';
 
           itens.forEach((slot) => {
             const info = rotulos[slot.tipo] || { nome: slot.tipo, cls: 'badge-reuniao' };

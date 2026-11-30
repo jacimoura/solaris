@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solaris — Notebook / Sketchbook</title>
+  <title>Solaris — Registro de Campo e Sketchbook</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col">
+<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
   <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center gap-3">
       <button type="button" onclick="toggleSidebarMobile()" class="lg:hidden p-1.5 rounded hover:bg-[#0c0505] text-[#ebd6bf]/80 cursor-pointer" aria-label="Abrir menu">
@@ -15,14 +15,15 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <a href="inicial.html" class="flex items-center gap-2.5">
-        <svg class="me-2" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+      <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
+        <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
           <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
           <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
           <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
           <circle cx="50" cy="50" r="12" fill="#d9381e" />
           <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-        </svg>Solaris
+        </svg>
+        <span>Solaris</span>
       </a>
     </div>
     <span class="text-xs font-mono text-[#d64a2b]">NOTEBOOK / SKETCHBOOK</span>
@@ -31,13 +32,13 @@
   <div class="flex-1 flex flex-col lg:flex-row">
     <aside id="sidebar-esq" class="hidden lg:flex lg:w-52 bg-[#170c0c] border-b lg:border-b-0 lg:border-r border-[#ebd6bf]/15 flex-col shrink-0">
       <nav class="p-2 space-y-1 text-sm">
-        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">painel</a>
-        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">projetos</a>
-        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">relatórios</a>
-        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">equipe</a>
+        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">painel</a>
+        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">projetos</a>
+        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">relatórios</a>
+        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">equipe</a>
         <div class="pt-3 mt-3 border-t border-[#ebd6bf]/10 space-y-1 text-xs">
-          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">calendário</a>
-          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf]">notebook / sketch</a>
+          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">calendário</a>
+          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded-md bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf]">notebook / sketch</a>
         </div>
       </nav>
     </aside>
@@ -45,33 +46,31 @@
     <main class="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full space-y-6">
       <header class="solar-card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-[11px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris • Notas &amp; Rascunhos Visuais</p>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Diário de Bordo &amp; Esquemas</p>
           <h1 class="text-2xl font-bold">Notebook / Sketchbook</h1>
         </div>
-        <span id="status-nota" class="text-xs font-mono text-[#ebd6bf]/70">Carregando...</span>
+        <span id="status-nota" class="text-xs font-mono text-[#ebd6bf]/70">Sincronizando...</span>
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Notebook -->
         <section class="solar-card rounded-xl p-5 flex flex-col space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Notebook (Anotações)</h2>
-            <button type="button" onclick="salvarNota()" class="btn-solar px-3 py-1.5 rounded text-xs font-bold uppercase cursor-pointer">
-              Salvar Nota
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Diário de Bordo</h2>
+            <button type="button" onclick="salvarNota()" class="btn-solar px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider cursor-pointer">
+              Salvar Registro
             </button>
           </div>
-          <input id="titulo-nota" type="text" placeholder="Título da anotação..." class="solar-input px-3 py-2 rounded-md text-xs font-bold" />
-          <textarea id="corpo-nota" rows="12" placeholder="Escreva suas anotações..." class="solar-input p-3 rounded-md text-xs font-mono leading-relaxed"></textarea>
+          <input id="titulo-nota" type="text" placeholder="Título do registro..." class="solar-input px-3 py-2 rounded-md text-xs font-bold placeholder-[#ebd6bf]/40" />
+          <textarea id="corpo-nota" rows="12" placeholder="Registre observações técnicas ou diretivas..." class="solar-input p-3 rounded-md text-xs font-mono leading-relaxed placeholder-[#ebd6bf]/40"></textarea>
         </section>
 
-        <!-- Sketchbook -->
         <section class="solar-card rounded-xl p-5 flex flex-col space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Sketchbook</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Sketchbook Orbital</h2>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="setCor('#d64a2b')" class="w-6 h-6 rounded-full bg-[#d64a2b] border border-[#ebd6bf] cursor-pointer" title="Cor Solar"></button>
-              <button type="button" onclick="setCor('#ebd6bf')" class="w-6 h-6 rounded-full bg-[#ebd6bf] border border-[#0c0505] cursor-pointer" title="Cor Areia"></button>
-              <button type="button" onclick="limparCanvas()" class="px-2.5 py-1 rounded bg-[#0c0505] border border-[#ebd6bf]/25 text-xs font-mono cursor-pointer">
+              <button type="button" onclick="setCor('#d64a2b')" class="w-6 h-6 rounded-full bg-[#d64a2b] border border-[#ebd6bf] cursor-pointer" title="Traço Solar"></button>
+              <button type="button" onclick="setCor('#ebd6bf')" class="w-6 h-6 rounded-full bg-[#ebd6bf] border border-[#0c0505] cursor-pointer" title="Traço Areia"></button>
+              <button type="button" onclick="limparCanvas()" class="px-2.5 py-1 rounded-md bg-[#0c0505] border border-[#ebd6bf]/25 text-xs font-mono cursor-pointer">
                 Limpar
               </button>
             </div>
@@ -91,7 +90,7 @@
         const nota = await resp.json();
         document.getElementById('titulo-nota').value = nota.titulo || '';
         document.getElementById('corpo-nota').value = nota.conteudo || '';
-        status.textContent = 'Sincronizado com o banco';
+        status.textContent = 'Sincronizado com o núcleo';
       } else {
         status.textContent = 'Pronto';
       }
@@ -109,9 +108,9 @@
       });
 
       if (resp.ok) {
-        status.textContent = 'Salvo no banco às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        status.textContent = 'Gravado no núcleo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       } else {
-        status.textContent = 'Erro ao salvar no banco';
+        status.textContent = 'Falha ao gravar no núcleo';
       }
     }
 

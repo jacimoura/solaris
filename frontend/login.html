@@ -3,15 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solaris — Acesso &amp; Cadastro</title>
+  <title>Solaris — Acesso e Cadastro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    @keyframes spinOrbitCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinOrbitCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .orbit-ring-outer {
+      transform-origin: center;
+      animation: spinOrbitCW 18s linear infinite;
+    }
+
+    .orbit-ring-middle {
+      transform-origin: center;
+      animation: spinOrbitCCW 12s linear infinite;
+    }
+
+    .orbit-ring-inner {
+      transform-origin: center;
+      animation: spinOrbitCW 8s linear infinite;
+    }
+
+    .login-core-circle {
+      animation: lightGlow 3.2s infinite ease-in-out;
+    }
+  </style>
 </head>
-<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col">
-  <!-- Barra Superior -->
-  <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0">
-    <a href="login.html" class="flex items-center gap-2.5 font-semibold tracking-wide">
-      <svg width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+<body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Barra Superior Padrão Solaris -->
+  <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0 z-30">
+    <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
+      <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
         <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
         <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
         <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
@@ -20,164 +50,381 @@
       </svg>
       <span>Solaris</span>
     </a>
-    <span class="text-xs font-mono text-[#d64a2b]">AUTENTICAÇÃO</span>
+    <a href="inicial.html" class="text-xs font-mono text-[#d64a2b] hover:underline">PAINEL &rarr;</a>
   </header>
 
-  <!-- Conteúdo Central -->
-  <main class="flex-1 flex items-center justify-center p-5">
-    <div class="w-full max-w-md solar-card rounded-2xl p-6 sm:p-8 space-y-6">
-      <div class="text-center space-y-2">
-        <div class="mx-auto w-14 h-14 rounded-full bg-[#0c0505] border-2 border-[#d64a2b] flex items-center justify-center shadow-[0_0_20px_rgba(214,74,43,0.4)]">
-          <svg width="28" height="28" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="42" stroke="#ebd6bf" stroke-width="4" fill="none" />
-            <circle cx="50" cy="50" r="24" stroke="#d64a2b" stroke-width="5" fill="none" />
-            <circle cx="50" cy="50" r="9" fill="#d64a2b" />
-          </svg>
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
+    <div class="relative w-[560px] h-[560px] sm:w-[700px] sm:h-[700px] md:w-[760px] md:h-[760px] flex items-center justify-center select-none">
+      <svg class="w-full h-full pointer-events-none" viewBox="0 0 760 760" aria-label="Três anéis concêntricos luminosos do Solaris">
+        <defs>
+          <linearGradient id="solarBeamOuter" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d64a2b" stop-opacity="0" />
+            <stop offset="50%" stop-color="#d64a2b" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#ebd6bf" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="solarBeamMiddle" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ebd6bf" stop-opacity="0" />
+            <stop offset="50%" stop-color="#ebd6bf" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#d64a2b" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="solarBeamInner" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#e07a5f" stop-opacity="0" />
+            <stop offset="50%" stop-color="#d64a2b" stop-opacity="1" />
+            <stop offset="100%" stop-color="#ebd6bf" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="380" cy="380" r="364" stroke="#2d1a17" stroke-width="2" fill="none" />
+        <circle cx="380" cy="380" r="334" stroke="#2d1a17" stroke-width="2" fill="none" />
+        <circle cx="380" cy="380" r="304" stroke="#2d1a17" stroke-width="2" fill="none" />
+
+        <g class="orbit-ring-outer">
+          <circle cx="380" cy="380" r="364" stroke="url(#solarBeamOuter)" stroke-width="4"
+            stroke-linecap="round" stroke-dasharray="520 1767" fill="none" />
+          <circle cx="744" cy="380" r="5" fill="#d64a2b" />
+        </g>
+
+        <g class="orbit-ring-middle">
+          <circle cx="380" cy="380" r="334" stroke="url(#solarBeamMiddle)" stroke-width="3.5"
+            stroke-linecap="round" stroke-dasharray="410 1689" fill="none" />
+          <circle cx="380" cy="46" r="4.5" fill="#ebd6bf" />
+        </g>
+
+        <g class="orbit-ring-inner">
+          <circle cx="380" cy="380" r="304" stroke="url(#solarBeamInner)" stroke-width="3"
+            stroke-linecap="round" stroke-dasharray="320 1590" fill="none" />
+          <circle cx="76" cy="380" r="4" fill="#e07a5f" />
+        </g>
+      </svg>
+
+      <div class="login-core-circle absolute w-[450px] h-[450px] sm:w-[540px] sm:h-[540px] md:w-[576px] md:h-[576px] rounded-full bg-[#170c0c]/95 border-2 border-[#d64a2b]/80 flex items-center justify-center p-7 sm:p-11 z-20">
+        <div class="w-full max-w-[350px] space-y-2.5">
+          <div class="text-center">
+            <p id="subtitulo-modo" class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris • Terminal de Acesso</p>
+            <h1 id="titulo-modo" class="text-lg sm:text-xl font-bold text-[#ebd6bf]">Acessar Conta</h1>
+          </div>
+
+          <div role="tablist" class="grid grid-cols-2 gap-1.5 bg-[#0c0505] p-1 rounded-md border border-[#ebd6bf]/15">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              id="tab-login"
+              onclick="setModo('login')"
+              class="py-1 rounded text-[11px] font-mono font-bold uppercase bg-[#d64a2b] text-[#0c0505] cursor-pointer transition-colors"
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              id="tab-cadastro"
+              onclick="setModo('cadastro')"
+              class="py-1 rounded text-[11px] font-mono font-bold uppercase text-[#ebd6bf]/75 hover:text-[#ebd6bf] cursor-pointer transition-colors"
+            >
+              Cadastrar
+            </button>
+          </div>
+
+          <form id="form-acesso" onsubmit="handleSubmit(event)" class="space-y-2">
+            <div id="campo-nome-wrapper" class="hidden">
+              <label for="nome" class="block text-[11px] font-semibold text-[#ebd6bf]/90 mb-0.5">Nome</label>
+              <input
+                type="text"
+                id="nome"
+                placeholder="Seu nome completo"
+                class="solar-input w-full px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40"
+              />
+              <p class="text-[10px] text-[#d64a2b] mt-0.5 font-medium">Nome completo é obrigatório</p>
+            </div>
+
+            <div>
+              <label for="email" class="block text-[11px] font-semibold text-[#ebd6bf]/90 mb-0.5">Email</label>
+              <input
+                type="email"
+                id="email"
+                required
+                placeholder="Seu email"
+                class="solar-input w-full px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40"
+              />
+            </div>
+
+            <div>
+              <label for="senha" class="block text-[11px] font-semibold text-[#ebd6bf]/90 mb-0.5">Senha</label>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="senha"
+                  required
+                  minlength="8"
+                  oninput="limparErroSenha()"
+                  placeholder="Digite a senha"
+                  class="solar-input w-full px-3 py-1.5 pr-9 rounded-md text-xs placeholder-[#ebd6bf]/40"
+                />
+                <button
+                  type="button"
+                  onclick="toggleSenha('senha', this)"
+                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#ebd6bf]/60 hover:text-[#ebd6bf] cursor-pointer transition-colors"
+                  title="Mostrar/Ocultar Senha"
+                >
+                  <svg class="h-4 w-4 icon-eye" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg class="h-4 w-4 icon-eye-off hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.04 10.04 0 014.122-.963c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21m-3.22-3.22l-14.56-14.56" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="campo-confirmar-wrapper" class="hidden">
+              <label for="confirmar-senha" class="block text-[11px] font-semibold text-[#ebd6bf]/90 mb-0.5">Confirmar senha</label>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="confirmar-senha"
+                  minlength="8"
+                  oninput="limparErroSenha()"
+                  placeholder="Digite a senha novamente"
+                  class="solar-input w-full px-3 py-1.5 pr-9 rounded-md text-xs placeholder-[#ebd6bf]/40"
+                />
+                <button
+                  type="button"
+                  onclick="toggleSenha('confirmar-senha', this)"
+                  class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-[#ebd6bf]/60 hover:text-[#ebd6bf] cursor-pointer transition-colors"
+                  title="Mostrar/Ocultar Senha"
+                >
+                  <svg class="h-4 w-4 icon-eye" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg class="h-4 w-4 icon-eye-off hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.04 10.04 0 014.122-.963c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21m-3.22-3.22l-14.56-14.56" />
+                  </svg>
+                </button>
+              </div>
+              <p id="erro-senha" class="text-[10px] text-[#d64a2b] mt-0.5 font-semibold hidden animate-pulse">
+                As senhas digitadas não coincidem.
+              </p>
+              <p class="text-[10px] text-center text-[#ebd6bf]/70 font-semibold mt-1">
+                A senha deve conter: mais de 7 caracteres, letras e números
+              </p>
+            </div>
+
+            <div id="campo-termos-wrapper" class="hidden flex items-start gap-2 pt-0.5">
+              <input
+                type="checkbox"
+                id="termos"
+                class="mt-0.5 h-3.5 w-3.5 rounded border-[#ebd6bf]/30 bg-[#0c0505] accent-[#d64a2b] cursor-pointer shrink-0"
+              />
+              <label for="termos" class="text-[10px] text-[#ebd6bf]/80 leading-tight">
+                Estou ciente e concordo com os
+                <button type="button" onclick="openModal('modal-termos')" class="underline font-semibold hover:text-white cursor-pointer">Termos de Serviço</button>
+                e com as
+                <button type="button" onclick="openModal('modal-politicas')" class="underline font-semibold hover:text-white cursor-pointer">Diretrizes de Monitoramento</button>
+                da Solaris Corp.
+              </label>
+            </div>
+
+            <p id="feedback-form" class="text-[10px] font-mono text-center text-[#d64a2b] min-h-[14px]"></p>
+
+            <button
+              type="submit"
+              id="btn-submit-principal"
+              class="btn-solar w-full font-bold py-2 rounded-md text-xs uppercase tracking-wider cursor-pointer mt-1"
+            >
+              Entrar
+            </button>
+          </form>
         </div>
-        <p class="text-[11px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris • Workspace</p>
-        <h1 id="titulo-auth" class="text-2xl font-bold">Entrar na sua conta</h1>
-        <p id="subtitulo-auth" class="text-xs text-[#ebd6bf]/70">
-          Acesse seus projetos, calendário, relatórios e anotações.
-        </p>
-      </div>
-
-      <!-- Alternância Login / Cadastro -->
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/15 text-xs font-mono">
-        <button
-          type="button"
-          id="tab-login"
-          onclick="setModo('login')"
-          class="py-2 rounded-md font-bold uppercase bg-[#170c0c] border border-[#d64a2b] text-[#ebd6bf] cursor-pointer transition-colors"
-        >
-          Entrar
-        </button>
-        <button
-          type="button"
-          id="tab-register"
-          onclick="setModo('register')"
-          class="py-2 rounded-md font-bold uppercase border border-transparent text-[#ebd6bf]/65 hover:text-[#ebd6bf] cursor-pointer transition-colors"
-        >
-          Criar conta
-        </button>
-      </div>
-
-      <!-- Formulário -->
-      <form id="form-auth" onsubmit="handleSubmit(event)" class="space-y-4">
-        <div id="campo-nome" class="hidden space-y-1.5">
-          <label for="input-nome" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">Nome completo</label>
-          <input
-            id="input-nome"
-            type="text"
-            placeholder="Ex: Camila Mendes"
-            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
-          />
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="input-email" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">E-mail</label>
-          <input
-            id="input-email"
-            type="email"
-            required
-            placeholder="camila@solaris.io"
-            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
-          />
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="input-senha" class="block text-xs font-mono uppercase text-[#ebd6bf]/80">Senha</label>
-          <input
-            id="input-senha"
-            type="password"
-            required
-            placeholder="Mínimo de 8 caracteres"
-            class="solar-input w-full px-3.5 py-2.5 rounded-lg text-sm"
-          />
-        </div>
-
-        <p id="feedback-auth" class="text-xs font-mono min-h-[18px] text-center text-[#ebd6bf]/80"></p>
-
-        <button
-          id="btn-submit"
-          type="submit"
-          class="btn-solar w-full py-2.5 px-4 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
-        >
-          Entrar no Solaris
-        </button>
-      </form>
-
-      <div class="pt-2 border-t border-[#ebd6bf]/10 flex items-center justify-between text-xs font-mono text-[#ebd6bf]/60">
-        <span>PostgreSQL + Microsserviços</span>
-        <a href="inicial.html" class="hover:text-[#d64a2b] transition-colors">Ir ao painel &rarr;</a>
       </div>
     </div>
   </main>
+
+  <!-- POP-UP 1: TERMOS DE SERVIÇO -->
+  <div id="modal-termos" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#170c0c] border border-[#d64a2b] rounded-lg max-w-xl w-full p-6 text-[#ebd6bf] shadow-[0_0_30px_rgba(214,74,43,0.3)] relative">
+      <button type="button" onclick="closeModal('modal-termos')" class="absolute top-4 right-4 text-[#ebd6bf]/60 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+      <h3 class="text-xl font-bold mb-1 text-[#d64a2b]">SOLARIS CORP — TERMOS DE SERVIÇO E SUBMISSÃO</h3>
+      <p class="text-[10px] text-[#ebd6bf]/50 mb-4 tracking-widest uppercase">Diretiva Operacional N-9041 // Estação Solar Prometeu</p>
+
+      <div class="space-y-4 text-xs text-[#ebd6bf]/80 max-h-72 overflow-y-auto pr-3 leading-relaxed border-t border-[#d64a2b]/20 pt-3">
+        <p><strong>1. PROPRIEDADE INTEGRAL DE DADOS E BIOMETRIA:</strong> Ao formalizar o acesso a esta rede, o utilizador concede à <em>Solaris Corporation</em> os direitos perpétuos sobre qualquer telemetria, padrão de pensamento codificado ou bio-assinatura transmitidos através de nossas estações orbitais e matrizes de captação fotônica.</p>
+        <p><strong>2. JURISDIÇÃO EXTRA-ATMOSFÉRICA:</strong> Quaisquer litígios, disputas fiscais ou falhas na alocação de cota energética estarão sujeitos exclusivamente ao tribunal militar da Estação Orbital Solaris III, renunciando o contratante a qualquer soberania ou direito territorial terrestre.</p>
+        <p><strong>3. RACIONAMENTO E CORTE ENERGÉTICO:</strong> A Corporação reserva-se o direito unilateral de interromper o fornecimento de energia plasmática ou purificação de ar da habitação do usuário sem aviso prévio em cenários de inadimplência, instabilidade solar extrema ou necessidade estratégica da Frota.</p>
+        <p><strong>4. PROTOCOLO DE CONTINGÊNCIA BIOLÓGICA:</strong> Em caso de anomalia mental, contaminação radiativa não catalogada ou exposição a radiação cósmica durante o uso dos terminais Solaris, o utilizador concorda em se submeter voluntariamente à quarentena por tempo indeterminado nos laboratórios do setor profundo.</p>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-termos')" class="mt-6 w-full bg-[#d64a2b] hover:bg-[#d64a2b]/80 text-[#0c0505] font-bold py-2 rounded transition-colors uppercase tracking-wider text-xs cursor-pointer">
+        Aceitar Condições Corp
+      </button>
+    </div>
+  </div>
+
+  <!-- POP-UP 2: DIRETRIZES DE MONITORAMENTO -->
+  <div id="modal-politicas" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#170c0c] border border-[#ebd6bf]/30 rounded-lg max-w-xl w-full p-6 text-[#ebd6bf] shadow-[0_0_30px_rgba(235,214,191,0.2)] relative">
+      <button type="button" onclick="closeModal('modal-politicas')" class="absolute top-4 right-4 text-[#ebd6bf]/60 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+      <h3 class="text-xl font-bold mb-1 text-[#ebd6bf]">SOLARIS CORP — VIGILÂNCIA E TELEMETRIA</h3>
+      <p class="text-[10px] text-[#ebd6bf]/50 mb-4 tracking-widest uppercase">Protocolo de Segurança Ativa // Núcleo Orbital</p>
+
+      <div class="space-y-4 text-xs text-[#ebd6bf]/80 max-h-72 overflow-y-auto pr-3 leading-relaxed border-t border-[#ebd6bf]/20 pt-3">
+        <p><strong>1. RASTREAMENTO NEURAL E REDE FOTOVOLTÁICA:</strong> Toda atividade realizada em nossos painéis de controle é varrida por algoritmos de inteligência artificial de classe militar. A <em>Solaris Corp</em> monitora pulso cardíaco, movimentos oculares e atividade cerebral durante o preenchimento de formulários.</p>
+        <p><strong>2. RENTABILIZAÇÃO DE PERFIS SINTÉTICOS:</strong> Informações comportamentais coletadas não serão apagadas. Elas formarão a base dos simuladores de consciência utilizados no treinamento de tripulações das sondas de extração em estrelas supergigantes.</p>
+        <p><strong>3. ISENÇÃO DE PRIVACIDADE EM ESPAÇO CONTRATADO:</strong> O conceito de "privacidade pessoal" não se aplica às dependências, frequências de rádio ou redes da Solaris. As transmissões de áudio e texto nas proximidades de nossos coletores solares são gravadas para auditoria de lealdade corporativa.</p>
+      </div>
+
+      <button type="button" onclick="closeModal('modal-politicas')" class="mt-6 w-full bg-[#ebd6bf] hover:bg-[#ebd6bf]/90 text-[#0c0505] font-bold py-2 rounded transition-colors uppercase tracking-wider text-xs cursor-pointer">
+        Reconhecer Monitoramento
+      </button>
+    </div>
+  </div>
+
+  <!-- POP-UP 3: ACESSO / CADASTRO APROVADO -->
+  <div id="modal-sucesso" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#170c0c] border border-[#d64a2b] rounded-lg max-w-lg w-full p-6 text-[#ebd6bf] shadow-[0_0_40px_rgba(214,74,43,0.5)] relative text-center">
+      <button type="button" onclick="closeModal('modal-sucesso')" class="absolute top-4 right-4 text-[#ebd6bf]/60 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+
+      <div class="w-12 h-12 rounded-full border border-[#d64a2b] bg-[#d64a2b]/10 flex items-center justify-center mx-auto mb-3 text-[#d64a2b]">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h3 id="res-titulo" class="text-xl font-bold mb-1 text-[#ebd6bf] uppercase tracking-wider">ACESSO APROVADO</h3>
+      <p id="res-subtitulo" class="text-[10px] text-[#d64a2b] mb-4 tracking-widest uppercase font-mono">Sessão Validada // Estação Orbital Alpha</p>
+
+      <div class="space-y-3 text-xs text-[#ebd6bf]/80 border-t border-b border-[#ebd6bf]/20 py-4 my-4 text-left font-mono">
+        <p id="res-linha-nome" class="hidden">IDENTIFICAÇÃO: <span id="res-nome" class="text-[#ebd6bf] font-bold"></span></p>
+        <p>CANAL TELEMÉTRICO: <span id="res-email" class="text-[#ebd6bf] font-bold"></span></p>
+        <p id="res-mensagem" class="text-[11px] text-[#ebd6bf]/60 pt-2 leading-relaxed"></p>
+      </div>
+
+      <a href="inicial.html" class="btn-solar block w-full font-bold py-3 rounded transition-all uppercase tracking-widest text-xs shadow-md">
+        Entrar no Terminal
+      </a>
+    </div>
+  </div>
 
   <script>
     let modoAtual = 'login';
 
     function setModo(novoModo) {
       modoAtual = novoModo;
-      const isRegister = modoAtual === 'register';
+      const isCadastro = modoAtual === 'cadastro';
 
-      document.getElementById('campo-nome').classList.toggle('hidden', !isRegister);
-      document.getElementById('input-nome').required = isRegister;
-
-      document.getElementById('titulo-auth').textContent = isRegister
-        ? 'Criar nova conta'
-        : 'Entrar na sua conta';
-      document.getElementById('subtitulo-auth').textContent = isRegister
-        ? 'Cadastre seu usuário para salvar seu perfil e dados no banco.'
-        : 'Acesse seus projetos, calendário, relatórios e anotações.';
-      document.getElementById('btn-submit').textContent = isRegister
-        ? 'Cadastrar e entrar'
-        : 'Entrar no Solaris';
+      document.getElementById('titulo-modo').textContent = isCadastro ? 'Criar Conta' : 'Acessar Conta';
+      document.getElementById('subtitulo-modo').textContent = isCadastro
+        ? 'Solaris • Novo Registro de Operador'
+        : 'Solaris • Terminal de Acesso';
 
       const tabLogin = document.getElementById('tab-login');
-      const tabReg = document.getElementById('tab-register');
+      const tabCadastro = document.getElementById('tab-cadastro');
+      tabLogin.setAttribute('aria-selected', String(!isCadastro));
+      tabCadastro.setAttribute('aria-selected', String(isCadastro));
 
-      tabLogin.classList.toggle('bg-[#170c0c]', !isRegister);
-      tabLogin.classList.toggle('border-[#d64a2b]', !isRegister);
-      tabLogin.classList.toggle('border-transparent', isRegister);
-      tabLogin.classList.toggle('text-[#ebd6bf]', !isRegister);
-      tabLogin.classList.toggle('text-[#ebd6bf]/65', isRegister);
+      tabLogin.className = isCadastro
+        ? 'py-1 rounded text-[11px] font-mono font-bold uppercase text-[#ebd6bf]/75 hover:text-[#ebd6bf] cursor-pointer transition-colors'
+        : 'py-1 rounded text-[11px] font-mono font-bold uppercase bg-[#d64a2b] text-[#0c0505] cursor-pointer transition-colors';
+      tabCadastro.className = isCadastro
+        ? 'py-1 rounded text-[11px] font-mono font-bold uppercase bg-[#d64a2b] text-[#0c0505] cursor-pointer transition-colors'
+        : 'py-1 rounded text-[11px] font-mono font-bold uppercase text-[#ebd6bf]/75 hover:text-[#ebd6bf] cursor-pointer transition-colors';
 
-      tabReg.classList.toggle('bg-[#170c0c]', isRegister);
-      tabReg.classList.toggle('border-[#d64a2b]', isRegister);
-      tabReg.classList.toggle('border-transparent', !isRegister);
-      tabReg.classList.toggle('text-[#ebd6bf]', isRegister);
-      tabReg.classList.toggle('text-[#ebd6bf]/65', !isRegister);
+      const nomeWrapper = document.getElementById('campo-nome-wrapper');
+      const inputNome = document.getElementById('nome');
+      nomeWrapper.classList.toggle('hidden', !isCadastro);
+      inputNome.required = isCadastro;
+      if (!isCadastro) inputNome.value = '';
 
-      setFeedback('');
+      const confirmarWrapper = document.getElementById('campo-confirmar-wrapper');
+      const inputConfirmar = document.getElementById('confirmar-senha');
+      confirmarWrapper.classList.toggle('hidden', !isCadastro);
+      inputConfirmar.required = isCadastro;
+      if (!isCadastro) {
+        inputConfirmar.value = '';
+        limparErroSenha();
+      }
+
+      const termosWrapper = document.getElementById('campo-termos-wrapper');
+      const inputTermos = document.getElementById('termos');
+      termosWrapper.classList.toggle('hidden', !isCadastro);
+      inputTermos.required = isCadastro;
+      if (!isCadastro) inputTermos.checked = false;
+
+      document.getElementById('btn-submit-principal').textContent = isCadastro ? 'Criar conta' : 'Entrar';
+      document.getElementById('feedback-form').textContent = '';
     }
 
-    function setFeedback(mensagem, isErro = false) {
-      const el = document.getElementById('feedback-auth');
-      el.textContent = mensagem;
-      el.classList.toggle('text-[#ff6b4a]', isErro);
-      el.classList.toggle('text-[#ebd6bf]/80', !isErro);
+    function toggleSenha(idCampo, btn) {
+      const campo = document.getElementById(idCampo);
+      const iconEye = btn.querySelector('.icon-eye');
+      const iconEyeOff = btn.querySelector('.icon-eye-off');
+
+      if (campo.type === 'password') {
+        campo.type = 'text';
+        iconEye.classList.add('hidden');
+        iconEyeOff.classList.remove('hidden');
+        btn.classList.add('text-[#d64a2b]');
+        btn.classList.remove('text-[#ebd6bf]/60');
+      } else {
+        campo.type = 'password';
+        iconEye.classList.remove('hidden');
+        iconEyeOff.classList.add('hidden');
+        btn.classList.remove('text-[#d64a2b]');
+        btn.classList.add('text-[#ebd6bf]/60');
+      }
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function limparErroSenha() {
+      const erroSenha = document.getElementById('erro-senha');
+      const inputConfirmar = document.getElementById('confirmar-senha');
+
+      erroSenha.classList.add('hidden');
+      inputConfirmar.classList.remove('border-[#d64a2b]', 'shadow-[0_0_10px_rgba(214,74,43,0.5)]');
+      inputConfirmar.classList.add('border-[#ebd6bf]/30');
     }
 
     async function handleSubmit(event) {
       event.preventDefault();
 
-      const nome = document.getElementById('input-nome').value.trim();
-      const email = document.getElementById('input-email').value.trim();
-      const senha = document.getElementById('input-senha').value;
-      const btnSubmit = document.getElementById('btn-submit');
+      const isCadastro = modoAtual === 'cadastro';
+      const nomeInput = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      const confirmarSenha = document.getElementById('confirmar-senha').value;
+      const erroSenha = document.getElementById('erro-senha');
+      const inputConfirmar = document.getElementById('confirmar-senha');
+      const feedback = document.getElementById('feedback-form');
 
-      if (modoAtual === 'register' && senha.length < 8) {
-        setFeedback('A senha deve ter pelo menos 8 caracteres.', true);
+      if (isCadastro && senha !== confirmarSenha) {
+        erroSenha.classList.remove('hidden');
+        inputConfirmar.classList.remove('border-[#ebd6bf]/30');
+        inputConfirmar.classList.add('border-[#d64a2b]', 'shadow-[0_0_10px_rgba(214,74,43,0.5)]');
+        inputConfirmar.focus();
         return;
       }
 
-      const endpoint = modoAtual === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const payload = modoAtual === 'register'
-        ? { nome, email, senha }
+      const endpoint = isCadastro ? '/api/auth/register' : '/api/auth/login';
+      const payload = isCadastro
+        ? { nome: nomeInput, email, senha }
         : { email, senha };
 
-      btnSubmit.disabled = true;
-      setFeedback('Validando credenciais...');
+      let nomeResolvido = nomeInput || email.split('@')[0];
+      feedback.textContent = isCadastro ? 'Registrando bio-assinatura...' : 'Autenticando acesso...';
 
       try {
         const resp = await fetch(endpoint, {
@@ -189,34 +436,56 @@
         const data = await resp.json().catch(() => ({}));
 
         if (!resp.ok) {
-          const mensagemErro = data.error || (
-            modoAtual === 'register'
-              ? 'Não foi possível concluir o cadastro. Verifique se o e-mail já está em uso.'
-              : 'E-mail ou senha incorretos. Confira suas credenciais.'
+          feedback.textContent = data.error || (
+            isCadastro
+              ? 'Falha no registro. Verifique se o email já está vinculado à Solaris Corp.'
+              : 'Credenciais inválidas. Confira email e senha.'
           );
-          setFeedback(mensagemErro, true);
           return;
         }
 
-        if (data.usuario) {
-          localStorage.setItem('solaris_usuario', JSON.stringify(data.usuario));
+        if (data?.usuario?.nome) {
+          nomeResolvido = data.usuario.nome;
         }
-
-        setFeedback(
-          modoAtual === 'register'
-            ? 'Conta criada com sucesso! Redirecionando...'
-            : 'Login realizado! Redirecionando...'
-        );
-
-        setTimeout(() => {
-          window.location.href = 'inicial.html';
-        }, 500);
+        if (data?.usuario) {
+          localStorage.setItem('solaris_usuario', JSON.stringify(data.usuario));
+        } else {
+          localStorage.setItem('solaris_usuario', JSON.stringify({ nome: nomeResolvido, email }));
+        }
       } catch (_) {
-        setFeedback('Erro de conexão com o servidor. Tente novamente.', true);
-      } finally {
-        btnSubmit.disabled = false;
+        feedback.textContent = 'Falha de comunicação com o núcleo Solaris. Tente novamente.';
+        return;
       }
+
+      feedback.textContent = '';
+
+      document.getElementById('res-titulo').textContent =
+        isCadastro ? 'CADASTRO APROVADO' : 'ACESSO APROVADO';
+      document.getElementById('res-subtitulo').textContent =
+        isCadastro ? 'Novo Operador Vinculado // Estação Orbital Alpha' : 'Sessão Validada // Estação Orbital Alpha';
+
+      const linhaNome = document.getElementById('res-linha-nome');
+      if (isCadastro || nomeResolvido) {
+        document.getElementById('res-nome').textContent = nomeResolvido;
+        linhaNome.classList.remove('hidden');
+      } else {
+        linhaNome.classList.add('hidden');
+      }
+
+      document.getElementById('res-email').textContent = email;
+      document.getElementById('res-mensagem').textContent = isCadastro
+        ? 'Sua conta foi registrada e sua bio-assinatura foi vinculada aos coletores da Solaris Corp.'
+        : 'Credenciais verificadas. Seu terminal está pronto para sincronizar com o painel Solaris.';
+
+      openModal('modal-sucesso');
     }
+
+    window.addEventListener('click', (event) => {
+      if (event.target.classList.contains('backdrop-blur-sm') || event.target.classList.contains('backdrop-blur-md')) {
+        event.target.classList.add('hidden');
+        event.target.classList.remove('flex');
+      }
+    });
   </script>
 </body>
 </html>
