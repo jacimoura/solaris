@@ -46,7 +46,7 @@ services:
 
   comms-notes-service:
     build:
-      context: ./backend/comms-notes-service
+      context: ./backend/comms-note-service
     image: solaris-comms-notes-service:latest
     container_name: solaris-comms-service
     environment:

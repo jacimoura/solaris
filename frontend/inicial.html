@@ -6,6 +6,11 @@
   <title>Solaris — Terminal Orbital</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    if (!localStorage.getItem('solaris_usuario')) {
+      window.location.href = 'login.html';
+    }
+  </script>
 </head>
 <body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
   <!-- Barra Superior Padrão Solaris -->

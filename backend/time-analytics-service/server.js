@@ -168,6 +168,28 @@ app.post('/api/auth/register', async (req, res) => {
     );
 
     const usuario = created.rows[0];
+
+    await pool.query(
+      `INSERT INTO estatisticas_tempo (usuario_id, periodo, categoria, horas)
+       VALUES
+         ($1, 'semana', 'Projetos Ativos', 0),
+         ($1, 'semana', 'Reuniões & Alinhamento', 0),
+         ($1, 'semana', 'Repouso & Pausa', 0),
+         ($1, 'hoje', 'Projetos Ativos', 0),
+         ($1, 'hoje', 'Reuniões & Alinhamento', 0)`,
+      [usuario.id]
+    );
+
+    await pool.query(
+      `INSERT INTO notas (usuario_id, titulo, conteudo)
+       VALUES ($1, $2, $3)`,
+      [
+        usuario.id,
+        `Caderno Técnico — ${usuario.nome}`,
+        '- Bem-vindo ao núcleo Solaris. Registre aqui suas anotações e diagramas orbitais.'
+      ]
+    );
+
     res.status(201).json({
       usuario,
       message: 'Sua conta foi registrada e sua bio-assinatura foi vinculada aos coletores da Solaris Corp.'
@@ -556,6 +578,21 @@ app.get('/api/stats/time', async (req, res) => {
   try {
     const userId = await resolveUserId(req);
     const periodo = req.query.periodo === 'hoje' ? 'hoje' : 'semana';
+
+    // Busca horas reais registradas nas tarefas por projeto do usuário
+    const projHoras = userId
+      ? await pool.query(
+          `SELECT p.nome AS categoria,
+                  COALESCE(SUM(t.tempo_gasto_horas), 0)::float AS horas
+           FROM projetos p
+           LEFT JOIN tarefas t ON t.projeto_id = p.id
+           WHERE p.usuario_id = $1
+           GROUP BY p.id, p.nome
+           ORDER BY p.id ASC`,
+          [userId]
+        )
+      : { rows: [] };
+
     const result = userId
       ? await pool.query(
           'SELECT categoria, horas::float AS horas FROM estatisticas_tempo WHERE usuario_id = $1 AND periodo = $2 ORDER BY id ASC',
@@ -565,11 +602,132 @@ app.get('/api/stats/time', async (req, res) => {
           'SELECT categoria, horas::float AS horas FROM estatisticas_tempo WHERE periodo = $1 ORDER BY id ASC',
           [periodo]
         );
-    res.json({ periodo, itens: result.rows });
+
+    let itens = result.rows;
+    if (projHoras.rows.some((r) => r.horas > 0) && periodo === 'semana') {
+      const extras = result.rows.filter((r) => /reuni|repouso|estudo/i.test(r.categoria));
+      itens = [...projHoras.rows.filter((r) => r.horas > 0), ...extras];
+    }
+
+    res.json({ periodo, itens });
   } catch (err) {
     res.status(500).json({ error: 'Falha ao carregar telemetria de horas.' });
   }
 });
+
+
+async function ensureSchema() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS usuarios (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(120) NOT NULL,
+        email VARCHAR(160) UNIQUE NOT NULL,
+        senha_hash TEXT,
+        avatar_url TEXT,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS senha_hash TEXT;
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+      CREATE TABLE IF NOT EXISTS projetos (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE,
+        nome VARCHAR(160) NOT NULL,
+        descricao TEXT,
+        importancia VARCHAR(20) NOT NULL DEFAULT 'Média',
+        data_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+        prazo VARCHAR(30) NOT NULL,
+        tempo_disposto_horas NUMERIC(6,2) NOT NULL DEFAULT 20.00,
+        imagem_url TEXT,
+        percentual_concluido INT NOT NULL DEFAULT 0,
+        tarefas_concluidas INT NOT NULL DEFAULT 0,
+        tarefas_total INT NOT NULL DEFAULT 10,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE;
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS descricao TEXT;
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS data_inicio DATE NOT NULL DEFAULT CURRENT_DATE;
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS tempo_disposto_horas NUMERIC(6,2) NOT NULL DEFAULT 20.00;
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS imagem_url TEXT;
+      ALTER TABLE projetos ADD COLUMN IF NOT EXISTS percentual_concluido INT NOT NULL DEFAULT 0;
+
+      CREATE TABLE IF NOT EXISTS tarefas (
+        id SERIAL PRIMARY KEY,
+        projeto_id INT NOT NULL REFERENCES projetos(id) ON DELETE CASCADE,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE,
+        titulo VARCHAR(180) NOT NULL,
+        descricao TEXT,
+        data_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+        prazo DATE,
+        tempo_gasto_horas NUMERIC(6,2) NOT NULL DEFAULT 0.00,
+        concluida BOOLEAN NOT NULL DEFAULT FALSE,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS calendario_slots (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE,
+        projeto_id INT REFERENCES projetos(id) ON DELETE SET NULL,
+        tarefa_id INT REFERENCES tarefas(id) ON DELETE SET NULL,
+        titulo VARCHAR(160),
+        dia VARCHAR(15) NOT NULL,
+        hora VARCHAR(10) NOT NULL,
+        tipo VARCHAR(30) NOT NULL,
+        criado_em TIMESTAMP DEFAULT NOW()
+      );
+      ALTER TABLE calendario_slots ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE;
+      ALTER TABLE calendario_slots ADD COLUMN IF NOT EXISTS projeto_id INT REFERENCES projetos(id) ON DELETE SET NULL;
+      ALTER TABLE calendario_slots ADD COLUMN IF NOT EXISTS tarefa_id INT REFERENCES tarefas(id) ON DELETE SET NULL;
+      ALTER TABLE calendario_slots ADD COLUMN IF NOT EXISTS titulo VARCHAR(160);
+
+      CREATE TABLE IF NOT EXISTS estatisticas_tempo (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE,
+        periodo VARCHAR(10) NOT NULL,
+        categoria VARCHAR(60) NOT NULL,
+        horas NUMERIC(5,2) NOT NULL
+      );
+      ALTER TABLE estatisticas_tempo ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE;
+
+      CREATE TABLE IF NOT EXISTS mensagens_chat (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE SET NULL,
+        autor VARCHAR(100) NOT NULL,
+        conteudo TEXT NOT NULL,
+        criado_em TIMESTAMP DEFAULT NOW()
+      );
+      ALTER TABLE mensagens_chat ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE SET NULL;
+
+      CREATE TABLE IF NOT EXISTS emails (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE SET NULL,
+        destinatario VARCHAR(160) NOT NULL,
+        assunto VARCHAR(200) NOT NULL,
+        corpo TEXT NOT NULL,
+        criado_em TIMESTAMP DEFAULT NOW()
+      );
+      ALTER TABLE emails ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE SET NULL;
+
+      CREATE TABLE IF NOT EXISTS notas (
+        id SERIAL PRIMARY KEY,
+        usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE,
+        titulo VARCHAR(160) NOT NULL,
+        conteudo TEXT NOT NULL,
+        sketch_data TEXT,
+        atualizado_em TIMESTAMP DEFAULT NOW()
+      );
+      ALTER TABLE notas ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE;
+      ALTER TABLE notas ADD COLUMN IF NOT EXISTS sketch_data TEXT;
+    `);
+    logJson('INFO', 'Database schema verified');
+  } catch (err) {
+    logJson('ERROR', 'Schema verification failed', { error: err.message });
+  }
+}
+
+ensureSchema();
 
 app.listen(PORT, () => {
   logJson('INFO', `Service listening on port ${PORT}`);

@@ -384,6 +384,7 @@
       const erroSenha = document.getElementById('erro-senha');
       const inputConfirmar = document.getElementById('confirmar-senha');
       const feedback = document.getElementById('feedback-form');
+      const btnSubmit = document.getElementById('btn-submit-principal');
 
       if (isCadastro && senha !== confirmarSenha) {
         erroSenha.textContent = 'As senhas digitadas não coincidem.';
@@ -398,6 +399,10 @@
         ? { nome: nomeInput, email, senha, avatar_url: fotoCadastroBase64 || null }
         : { email, senha };
 
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = isCadastro ? 'Registrando...' : 'Autenticando...';
+      feedback.textContent = 'Sincronizando com o núcleo Solaris...';
+
       try {
         const resp = await fetch(endpoint, {
           method: 'POST',
@@ -407,7 +412,7 @@
         const data = await resp.json().catch(() => ({}));
 
         if (!resp.ok) {
-          feedback.textContent = data.error || '';
+          feedback.textContent = data.error || `Falha na autenticação (HTTP ${resp.status}).`;
           return;
         }
 
@@ -425,7 +430,10 @@
 
         openModal('modal-sucesso');
       } catch (err) {
-        feedback.textContent = err?.message || '';
+        feedback.textContent = 'Erro de conexão com o servidor: ' + (err?.message || 'verifique o API Gateway.');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = isCadastro ? 'Criar conta' : 'Entrar';
       }
     }
 

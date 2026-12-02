@@ -47,37 +47,28 @@ app.get('/metrics', async (req, res) => {
   res.end(await register.metrics());
 });
 
-app.use(createProxyMiddleware({
-  target: TIME_SERVICE_URL,
-  changeOrigin: true,
-  pathFilter: ['/api/auth', '/api/overview', '/api/calendar', '/api/stats', '/api/projects', '/api/tasks'],
-  on: {
-    error: (err, req, res) => {
-      if (!res.headersSent) {
-        res.status(502).json({
-          error: 'Falha ao sincronizar telemetria com a Solaris Corp.',
-          detail: err.message
-        });
+app.use('/api', (req, res, next) => {
+  const fullPath = req.originalUrl.split('?')[0];
+  const isComms = fullPath.startsWith('/api/comms') || fullPath.startsWith('/api/notes');
+  const proxy = createProxyMiddleware({
+    target: isComms ? COMMS_SERVICE_URL : TIME_SERVICE_URL,
+    changeOrigin: true,
+    pathRewrite: (path) => `/api${path}`,
+    on: {
+      error: (err, _req, proxyRes) => {
+        if (!proxyRes.headersSent) {
+          proxyRes.status(502).json({
+            error: isComms
+              ? 'Canal de comunicações indisponível no núcleo Solaris.'
+              : 'Falha ao sincronizar telemetria com a Solaris Corp.',
+            detail: err.message
+          });
+        }
       }
     }
-  }
-}));
-
-app.use(createProxyMiddleware({
-  target: COMMS_SERVICE_URL,
-  changeOrigin: true,
-  pathFilter: ['/api/comms', '/api/notes'],
-  on: {
-    error: (err, req, res) => {
-      if (!res.headersSent) {
-        res.status(502).json({
-          error: 'Canal de comunicações indisponível no núcleo Solaris.',
-          detail: err.message
-        });
-      }
-    }
-  }
-}));
+  });
+  return proxy(req, res, next);
+});
 
 app.listen(PORT, () => {
   console.log(JSON.stringify({
