@@ -9,47 +9,32 @@
 </head>
 <body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
   <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0 z-30">
+    <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
+      <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+        <circle cx="50" cy="50" r="12" fill="#d9381e" />
+        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+      </svg>
+      <span>Solaris</span>
+    </a>
     <div class="flex items-center gap-3">
-      <button type="button" onclick="toggleSidebarMobile()" class="lg:hidden p-1.5 rounded hover:bg-[#0c0505] text-[#ebd6bf]/80 cursor-pointer" aria-label="Abrir menu">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-      <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
-        <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
-          <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
-          <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
-          <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
-          <circle cx="50" cy="50" r="12" fill="#d9381e" />
-          <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-        </svg>
-        <span>Solaris</span>
+      <span class="hidden sm:inline text-xs font-mono text-[#d64a2b]">NOTEBOOK / SKETCHBOOK</span>
+      <a href="login.html" onclick="localStorage.removeItem('solaris_usuario')" class="text-[11px] font-mono text-[#d64a2b] hover:underline">
+        ENCERRAR &rarr;
       </a>
     </div>
-    <span class="text-xs font-mono text-[#d64a2b]">NOTEBOOK / SKETCHBOOK</span>
   </header>
 
-  <div class="flex-1 flex flex-col lg:flex-row">
-    <aside id="sidebar-esq" class="hidden lg:flex lg:w-52 bg-[#170c0c] border-b lg:border-b-0 lg:border-r border-[#ebd6bf]/15 flex-col shrink-0">
-      <nav class="p-2 space-y-1 text-sm">
-        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">painel</a>
-        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">projetos</a>
-        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">relatórios</a>
-        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">equipe</a>
-        <div class="pt-3 mt-3 border-t border-[#ebd6bf]/10 space-y-1 text-xs">
-          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">calendário</a>
-          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded-md bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf]">notebook / sketch</a>
-        </div>
-      </nav>
-    </aside>
-
-    <main class="flex-1 p-5 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+  <div class="flex-1 flex flex-col relative">
+    <main class="flex-1 p-5 md:p-8 pr-28 sm:pr-36 max-w-7xl mx-auto w-full space-y-6">
       <header class="solar-card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Diário de Bordo &amp; Esquemas</p>
           <h1 class="text-2xl font-bold">Notebook / Sketchbook</h1>
         </div>
-        <span id="status-nota" class="text-xs font-mono text-[#ebd6bf]/70">Sincronizando...</span>
+        <span id="status-nota" class="text-xs font-mono text-[#ebd6bf]/70"></span>
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -80,44 +65,101 @@
         </section>
       </div>
     </main>
+
+    <!-- Menu Flutuante Lateral Direito Unificado -->
+    <aside class="floating-aside fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl shadow-[0_0_22px_rgba(214,74,43,0.65)] overflow-hidden flex flex-col divide-y divide-[#d64a2b]/40">
+      <a href="projetos.html?nova=1" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">nova tarefa</span>
+      </a>
+      <a href="inicial.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">painel</span>
+      </a>
+      <a href="projetos.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">projetos</span>
+      </a>
+      <a href="tempos.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">relatórios</span>
+      </a>
+      <a href="calendario.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">calendário</span>
+      </a>
+      <a href="comunicacao.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">equipe</span>
+      </a>
+      <a href="caderno.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center bg-[#0c0505] text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">notebook</span>
+      </a>
+    </aside>
   </div>
 
   <script>
+    const usuarioSessao = JSON.parse(localStorage.getItem('solaris_usuario') || 'null');
+    const canvas = document.getElementById('sketch-canvas');
+    const ctx = canvas.getContext('2d');
+    let desenhando = false;
+    let corAtual = '#d64a2b';
+
+    function apiHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (usuarioSessao?.id) h['X-User-Id'] = String(usuarioSessao.id);
+      return h;
+    }
+
     async function carregarNota() {
       const status = document.getElementById('status-nota');
-      const resp = await fetch('/api/notes');
+      const q = usuarioSessao?.id ? `?user_id=${usuarioSessao.id}` : '';
+      const resp = await fetch(`/api/notes${q}`, { headers: apiHeaders() });
+      const nota = await resp.json().catch(() => ({}));
+
       if (resp.ok) {
-        const nota = await resp.json();
         document.getElementById('titulo-nota').value = nota.titulo || '';
         document.getElementById('corpo-nota').value = nota.conteudo || '';
-        status.textContent = 'Sincronizado com o núcleo';
+        if (nota.sketch_data) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          img.src = nota.sketch_data;
+        }
+        status.textContent = nota.message || '';
       } else {
-        status.textContent = 'Pronto';
+        status.textContent = nota.error || '';
       }
     }
 
     async function salvarNota() {
       const titulo = document.getElementById('titulo-nota').value;
-      const corpo = document.getElementById('corpo-nota').value;
+      const conteudo = document.getElementById('corpo-nota').value;
+      const sketch_data = canvas.toDataURL('image/png');
       const status = document.getElementById('status-nota');
 
       const resp = await fetch('/api/notes', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ titulo, conteudo: corpo })
+        headers: apiHeaders(),
+        body: JSON.stringify({ usuario_id: usuarioSessao?.id, titulo, conteudo, sketch_data })
       });
-
-      if (resp.ok) {
-        status.textContent = 'Gravado no núcleo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      } else {
-        status.textContent = 'Falha ao gravar no núcleo';
-      }
+      const data = await resp.json().catch(() => ({}));
+      status.textContent = data.message || data.error || '';
     }
-
-    const canvas = document.getElementById('sketch-canvas');
-    const ctx = canvas.getContext('2d');
-    let desenhando = false;
-    let corAtual = '#d64a2b';
 
     function ajustarResolucaoCanvas() {
       const rect = canvas.getBoundingClientRect();
@@ -144,10 +186,7 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
-      };
+      return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
     function iniciarTraco(e) {
@@ -174,20 +213,12 @@
     canvas.addEventListener('mousedown', iniciarTraco);
     canvas.addEventListener('mousemove', moverTraco);
     window.addEventListener('mouseup', pararTraco);
-
     canvas.addEventListener('touchstart', iniciarTraco, { passive: false });
     canvas.addEventListener('touchmove', moverTraco, { passive: false });
     window.addEventListener('touchend', pararTraco);
 
     window.addEventListener('resize', ajustarResolucaoCanvas);
     ajustarResolucaoCanvas();
-
-    function toggleSidebarMobile() {
-      const side = document.getElementById('sidebar-esq');
-      side.classList.toggle('hidden');
-      side.classList.toggle('flex');
-    }
-
     carregarNota();
   </script>
 </body>

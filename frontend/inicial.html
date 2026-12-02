@@ -10,24 +10,16 @@
 <body class="bg-[#0c0505] text-[#ebd6bf] font-sans min-h-screen flex flex-col overflow-x-hidden">
   <!-- Barra Superior Padrão Solaris -->
   <header class="h-14 bg-[#170c0c] border-b border-[#ebd6bf]/15 px-4 flex items-center justify-between shrink-0 z-30">
-    <div class="flex items-center gap-3">
-      <button type="button" onclick="toggleSidebarMobile()" class="lg:hidden p-1.5 rounded hover:bg-[#0c0505] text-[#ebd6bf]/80 cursor-pointer" aria-label="Abrir menu">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-
-      <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
-        <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
-          <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
-          <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
-          <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
-          <circle cx="50" cy="50" r="12" fill="#d9381e" />
-          <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
-        </svg>
-        <span>Solaris</span>
-      </a>
-    </div>
+    <a href="inicial.html" class="flex items-center gap-2.5 font-semibold">
+      <svg class="me-1" width="24" height="24" viewBox="0 0 100 100" style="vertical-align: middle;">
+        <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="3" fill="none" />
+        <circle cx="50" cy="50" r="32" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6" />
+        <circle cx="50" cy="50" r="20" stroke="currentColor" stroke-width="2" fill="none" opacity="0.8" />
+        <circle cx="50" cy="50" r="12" fill="#d9381e" />
+        <circle cx="50" cy="50" r="6" fill="#1b2a4a" />
+      </svg>
+      <span>Solaris</span>
+    </a>
 
     <div class="flex items-center gap-3 text-[#ebd6bf]/80">
       <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Núcleo Ativo</span>
@@ -62,90 +54,63 @@
     <input id="input-busca" type="text" oninput="filtrarVisualizacao(this.value)" placeholder="Filtrar diretivas orbitais nos anéis..." class="solar-input w-full max-w-md rounded-md px-3 py-1.5 text-xs placeholder-[#ebd6bf]/40" />
   </div>
 
-  <!-- Corpo Principal -->
-  <div class="flex-1 flex flex-col lg:flex-row relative">
-    <aside id="sidebar-esq" class="hidden lg:flex lg:w-52 bg-[#170c0c] border-b lg:border-b-0 lg:border-r border-[#ebd6bf]/15 flex-col shrink-0 z-20">
-      <nav class="p-2 space-y-1 text-sm" aria-label="Menu lateral">
-        <a href="inicial.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf] shadow-[0_0_12px_rgba(214,74,43,0.3)]">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-          </svg>
-          <span>painel</span>
-        </a>
-
-        <a href="projetos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf] transition-colors">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-          </svg>
-          <span>projetos</span>
-        </a>
-
-        <a href="tempos.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf] transition-colors">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span>relatórios</span>
-        </a>
-
-        <a href="comunicacao.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-md font-medium text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf] transition-colors">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>equipe</span>
-        </a>
-
-        <div class="pt-3 mt-3 border-t border-[#ebd6bf]/10 space-y-1 text-xs">
-          <a href="calendario.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">calendário</a>
-          <a href="caderno.html" class="flex items-center gap-2 px-3 py-2 rounded-md text-[#ebd6bf]/75 hover:bg-[#0c0505] hover:text-[#ebd6bf]">notebook / sketch</a>
-        </div>
-      </nav>
-    </aside>
-
-    <!-- Painel Orbital Principal -->
-    <main class="flex-1 p-5 md:p-8 pr-32 sm:pr-44 flex flex-col items-center justify-center min-w-0">
-      <div class="text-center mb-2">
-        <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Telemetria de Prioridades</p>
-        <h1 class="text-lg sm:text-xl font-bold text-[#ebd6bf]">Núcleo de Alocação Orbital</h1>
-      </div>
-
-      <div class="relative w-[320px] h-[320px] sm:w-[440px] sm:h-[440px] md:w-[500px] md:h-[500px] flex items-center justify-center select-none">
+  <!-- Corpo Principal sem sidebar esquerda -->
+  <div class="flex-1 flex flex-col relative">
+    <main class="flex-1 p-4 md:p-8 pr-28 sm:pr-36 flex flex-col items-center justify-center min-w-0">
+      <div class="relative w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] md:w-[560px] md:h-[560px] flex items-center justify-center select-none">
         <span class="absolute top-1 left-1/2 -translate-x-1/2 text-xs font-mono text-[#d64a2b] z-20">0°</span>
 
-        <svg class="w-full h-full -rotate-90" viewBox="0 0 500 500" aria-label="Três anéis concêntricos de progresso">
-          <circle cx="250" cy="250" r="220" stroke="#2d1a17" stroke-width="18" fill="none" />
-          <circle id="ring-b" cx="250" cy="250" r="220" stroke="#d64a2b" stroke-width="18" fill="none"
-            stroke-linecap="round" stroke-dasharray="1382.30" stroke-dashoffset="1382.30"
+        <!-- Três anéis concêntricos: Externo (r=234), Médio (r=198), Interno (r=162) -->
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 560 560" aria-label="Três anéis concêntricos de progresso">
+          <!-- Anel 1 (Externo - Projeto mais urgente) -->
+          <circle cx="280" cy="280" r="234" stroke="#2d1a17" stroke-width="18" fill="none" />
+          <circle id="ring-1" cx="280" cy="280" r="234" stroke="#d64a2b" stroke-width="18" fill="none"
+            stroke-linecap="round" stroke-dasharray="1470.27" stroke-dashoffset="1470.27"
             class="transition-all duration-500" />
 
-          <circle cx="250" cy="250" r="184" stroke="#2d1a17" stroke-width="18" fill="none" />
-          <circle id="ring-a" cx="250" cy="250" r="184" stroke="#ebd6bf" stroke-width="18" fill="none"
-            stroke-linecap="round" stroke-dasharray="1156.11" stroke-dashoffset="1156.11"
+          <!-- Anel 2 (Médio - 2º projeto mais urgente) -->
+          <circle cx="280" cy="280" r="198" stroke="#2d1a17" stroke-width="18" fill="none" />
+          <circle id="ring-2" cx="280" cy="280" r="198" stroke="#ebd6bf" stroke-width="18" fill="none"
+            stroke-linecap="round" stroke-dasharray="1244.07" stroke-dashoffset="1244.07"
             class="transition-all duration-500" />
 
-          <circle cx="250" cy="250" r="148" stroke="#2d1a17" stroke-width="18" fill="none" />
-          <circle id="ring-c" cx="250" cy="250" r="148" stroke="#e07a5f" stroke-width="18" fill="none"
-            stroke-linecap="round" stroke-dasharray="929.91" stroke-dashoffset="929.91"
+          <!-- Anel 3 (Interno - 3º projeto mais urgente) -->
+          <circle cx="280" cy="280" r="162" stroke="#2d1a17" stroke-width="18" fill="none" />
+          <circle id="ring-3" cx="280" cy="280" r="162" stroke="#e07a5f" stroke-width="18" fill="none"
+            stroke-linecap="round" stroke-dasharray="1017.88" stroke-dashoffset="1017.88"
             class="transition-all duration-500" />
         </svg>
 
-        <div id="label-ring-b" class="absolute left-0 sm:left-2 top-[52%] -translate-y-1/2 bg-[#170c0c]/95 border border-[#d64a2b]/60 px-2.5 py-1 rounded-md text-left text-xs z-20 max-w-[145px]">
-          <span id="pct-b" class="block font-mono text-[#d64a2b] font-bold">0%</span>
-          <span id="nome-b" class="truncate block">Carregando...</span>
+        <!-- Labels em cascata na esquerda inferior do círculo, borda direita colada no respectivo anel -->
+        <!-- Anel externo (r=234): ponto no quadrante inferior-esquerdo (~135°): x ≈ 280 - 234*cos(38°) ≈ 95 -> right = 560 - 95 = 465 (83%) -->
+        <div id="label-ring-1"
+          style="right: 81.5%; top: 64%;"
+          class="absolute bg-[#170c0c]/95 border border-[#d64a2b] border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
+          <span id="pct-1" class="font-mono text-[#d64a2b] font-bold">0%</span>
+          <span id="nome-1" class="block truncate text-[#ebd6bf]">—</span>
         </div>
 
-        <div id="label-ring-a" class="absolute right-2 sm:right-6 top-[52%] -translate-y-1/2 bg-[#170c0c]/95 border border-[#ebd6bf]/30 px-2.5 py-1 rounded-md text-right text-xs z-20 max-w-[145px]">
-          <span id="nome-a" class="truncate block">Carregando...</span>
-          <span id="pct-a" class="font-mono font-bold text-[#ebd6bf]">0%</span>
+        <!-- Anel médio (r=198): mais abaixo e mais à direita para colar no anel médio (~128°) -->
+        <div id="label-ring-2"
+          style="right: 74.5%; top: 73.5%;"
+          class="absolute bg-[#170c0c]/95 border border-[#ebd6bf]/70 border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
+          <span id="pct-2" class="font-mono text-[#ebd6bf] font-bold">0%</span>
+          <span id="nome-2" class="block truncate text-[#ebd6bf]">—</span>
         </div>
 
-        <div id="label-ring-c" class="absolute bottom-[16%] sm:bottom-[17%] left-1/2 -translate-x-1/2 bg-[#170c0c]/95 border border-[#e07a5f]/50 px-2.5 py-0.5 rounded-md text-center text-xs whitespace-nowrap z-20 max-w-[190px]">
-          <span id="nome-c" class="truncate">Carregando...</span> (<span id="pct-c">0%</span>)
+        <!-- Anel interno (r=162): ainda mais abaixo e mais à direita para colar no anel interno (~118°) -->
+        <div id="label-ring-3"
+          style="right: 65.5%; top: 82.5%;"
+          class="absolute bg-[#170c0c]/95 border border-[#e07a5f] border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
+          <span id="pct-3" class="font-mono text-[#e07a5f] font-bold">0%</span>
+          <span id="nome-3" class="block truncate text-[#ebd6bf]">—</span>
         </div>
 
-        <div class="user-center-circle absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#170c0c] border-2 border-[#d64a2b] shadow-[0_0_24px_rgba(214,74,43,0.35)] flex flex-col items-center justify-center text-center p-3 z-20">
-          <label for="upload-foto" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0c0505] border border-[#ebd6bf]/40 overflow-hidden flex items-center justify-center cursor-pointer relative group hover:border-[#d64a2b] transition-colors" title="Alterar bio-retrato">
+        <!-- Círculo do Usuário Maior no Centro -->
+        <div class="user-center-circle absolute w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full bg-[#170c0c] border-2 border-[#d64a2b] shadow-[0_0_28px_rgba(214,74,43,0.45)] flex flex-col items-center justify-center text-center p-4 z-20">
+          <label for="upload-foto" class="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full bg-[#0c0505] border-2 border-[#ebd6bf]/40 overflow-hidden flex items-center justify-center cursor-pointer relative group hover:border-[#d64a2b] transition-colors" title="Alterar bio-retrato">
             <img id="foto-usuario" src="" alt="Retrato do Operador" class="w-full h-full object-cover hidden" />
-            <svg id="avatar-padrao" class="w-9 h-9 sm:w-11 sm:h-11 text-[#ebd6bf]/85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg id="avatar-padrao" class="w-12 h-12 sm:w-16 sm:h-16 text-[#ebd6bf]/85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
             <span class="absolute inset-0 bg-[#0c0505]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-mono uppercase text-[#ebd6bf]">
@@ -154,108 +119,112 @@
           </label>
           <input id="upload-foto" type="file" accept="image/*" onchange="trocarFoto(event)" class="hidden" />
 
-          <button type="button" onclick="editarUsuario()" id="nome-usuario-centro" class="mt-2 text-xs sm:text-sm font-semibold text-[#ebd6bf] hover:text-[#d64a2b] transition-colors cursor-pointer line-clamp-1">
-            Carregando...
+          <button type="button" onclick="editarUsuario()" id="nome-usuario-centro" class="mt-3 text-sm sm:text-base font-bold text-[#ebd6bf] hover:text-[#d64a2b] transition-colors cursor-pointer line-clamp-1">
+            —
           </button>
-          <span class="text-[9px] font-mono uppercase tracking-wider text-[#d64a2b]">Operador</span>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-[#d64a2b]">Operador</span>
         </div>
       </div>
 
-      <p id="feedback-bar" class="mt-4 text-xs font-mono text-[#ebd6bf]/70 min-h-[18px] text-center"></p>
+      <!-- Mensagens vindas exclusivamente do backend -->
+      <p id="feedback-bar" class="mt-6 text-xs font-mono text-[#ebd6bf]/75 min-h-[18px] text-center"></p>
     </main>
 
-    <!-- Menu Flutuante Lateral -->
-    <aside class="floating-aside fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-40 bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl shadow-[0_0_22px_rgba(214,74,43,0.65)] overflow-hidden flex flex-col divide-y divide-[#d64a2b]/50">
-      <button type="button" onclick="novaTarefa()" class="w-24 sm:w-28 py-4 px-2 flex flex-col items-center justify-center gap-1.5 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors cursor-pointer">
-        <svg class="w-6 h-6 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 5v14m-7-7h14" />
+    <!-- Menu Flutuante Lateral Direito Unificado -->
+    <aside class="floating-aside fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl shadow-[0_0_22px_rgba(214,74,43,0.65)] overflow-hidden flex flex-col divide-y divide-[#d64a2b]/40">
+      <a href="projetos.html?nova=1" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
         </svg>
-        <span class="text-[11px] font-semibold leading-tight">nova tarefa</span>
-      </button>
-
-      <a href="projetos.html" class="w-24 sm:w-28 py-4 px-2 flex flex-col items-center justify-center gap-1.5 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
-        <svg class="w-6 h-6 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <span class="text-[10px] font-semibold leading-tight">nova tarefa</span>
+      </a>
+      <a href="inicial.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center bg-[#0c0505] text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">painel</span>
+      </a>
+      <a href="projetos.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
         </svg>
-        <span class="text-[11px] font-semibold leading-tight">projetos</span>
+        <span class="text-[10px] font-semibold leading-tight">projetos</span>
       </a>
-
-      <a href="tempos.html" class="w-24 sm:w-28 py-4 px-2 flex flex-col items-center justify-center gap-1.5 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
-        <svg class="w-6 h-6 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <a href="tempos.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span class="text-[11px] font-semibold leading-tight">relatório de horas</span>
+        <span class="text-[10px] font-semibold leading-tight">relatórios</span>
+      </a>
+      <a href="calendario.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">calendário</span>
+      </a>
+      <a href="comunicacao.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">equipe</span>
+      </a>
+      <a href="caderno.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
+        <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span class="text-[10px] font-semibold leading-tight">notebook</span>
       </a>
     </aside>
   </div>
 
   <script>
-    const pesoImportancia = { 'Crítica': 1, 'Alta': 2, 'Média': 3 };
-    const comprimentos = { b: 2 * Math.PI * 220, a: 2 * Math.PI * 184, c: 2 * Math.PI * 148 };
+    const comprimentos = {
+      r1: 2 * Math.PI * 234,
+      r2: 2 * Math.PI * 198,
+      r3: 2 * Math.PI * 162
+    };
 
-    let usuarioAtual = { id: null, nome: 'Operador Solaris', email: '', avatar_url: '' };
+    let usuarioAtual = JSON.parse(localStorage.getItem('solaris_usuario') || 'null') || { id: null, nome: '', email: '', avatar_url: '' };
     let top3Projetos = [];
 
-    function parsePrazo(prazoStr) {
-      const partes = String(prazoStr || '').split('/');
-      if (partes.length >= 2) {
-        const dia = Number(partes[0]) || 99;
-        const mes = Number(partes[1]) || 99;
-        return mes * 100 + dia;
-      }
-      return 9999;
-    }
-
-    function ordenarMaisUrgentes(lista) {
-      return [...lista].sort((a, b) => {
-        const pA = pesoImportancia[a.importancia] ?? 9;
-        const pB = pesoImportancia[b.importancia] ?? 9;
-        if (pA !== pB) return pA - pB;
-        const dA = parsePrazo(a.prazo);
-        const dB = parsePrazo(b.prazo);
-        if (dA !== dB) return dA - dB;
-        return a.id - b.id;
-      });
+    function apiHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (usuarioAtual?.id) h['X-User-Id'] = String(usuarioAtual.id);
+      return h;
     }
 
     function pctProjeto(proj) {
-      if (!proj || !proj.tarefas_total) return 0;
+      if (!proj) return 0;
+      if (proj.percentual_concluido !== undefined && proj.percentual_concluido !== null) {
+        return Math.min(100, Math.max(0, Number(proj.percentual_concluido)));
+      }
+      if (!proj.tarefas_total) return 0;
       return Math.min(100, Math.round((proj.tarefas_concluidas / proj.tarefas_total) * 100));
-    }
-
-    function nomeCurto(nome) {
-      return String(nome || '').split('—')[0].trim();
     }
 
     function renderAneis() {
       const [p1, p2, p3] = top3Projetos;
-      const pctA = pctProjeto(p1);
-      const pctB = pctProjeto(p2);
-      const pctC = pctProjeto(p3);
+      const pct1 = pctProjeto(p1);
+      const pct2 = pctProjeto(p2);
+      const pct3 = pctProjeto(p3);
 
-      document.getElementById('ring-a').style.strokeDashoffset = comprimentos.a * (1 - pctA / 100);
-      document.getElementById('ring-b').style.strokeDashoffset = comprimentos.b * (1 - pctB / 100);
-      document.getElementById('ring-c').style.strokeDashoffset = comprimentos.c * (1 - pctC / 100);
+      document.getElementById('ring-1').style.strokeDashoffset = comprimentos.r1 * (1 - pct1 / 100);
+      document.getElementById('ring-2').style.strokeDashoffset = comprimentos.r2 * (1 - pct2 / 100);
+      document.getElementById('ring-3').style.strokeDashoffset = comprimentos.r3 * (1 - pct3 / 100);
 
-      document.getElementById('nome-a').textContent = p1 ? nomeCurto(p1.nome) : 'Sem diretiva';
-      document.getElementById('nome-b').textContent = p2 ? nomeCurto(p2.nome) : 'Sem diretiva';
-      document.getElementById('nome-c').textContent = p3 ? nomeCurto(p3.nome) : 'Sem diretiva';
+      document.getElementById('nome-1').textContent = p1 ? `${p1.nome} (${p1.importancia})` : '—';
+      document.getElementById('nome-2').textContent = p2 ? `${p2.nome} (${p2.importancia})` : '—';
+      document.getElementById('nome-3').textContent = p3 ? `${p3.nome} (${p3.importancia})` : '—';
 
-      document.getElementById('pct-a').textContent = `${pctA}%`;
-      document.getElementById('pct-b').textContent = `${pctB}%`;
-      document.getElementById('pct-c').textContent = `${pctC}%`;
-
-      if (p1) {
-        mostrarAviso(`Diretiva prioritária: ${p1.nome} (${p1.importancia} • janela ${p1.prazo} • ${p1.tarefas_concluidas}/${p1.tarefas_total})`);
-      } else {
-        mostrarAviso('Nenhuma diretiva ativa registrada no núcleo de dados.');
-      }
+      document.getElementById('pct-1').textContent = `${pct1}%`;
+      document.getElementById('pct-2').textContent = `${pct2}%`;
+      document.getElementById('pct-3').textContent = `${pct3}%`;
     }
 
     function aplicarUsuario(u) {
       if (!u) return;
       usuarioAtual = { ...usuarioAtual, ...u };
-      document.getElementById('nome-usuario-centro').textContent = usuarioAtual.nome || 'Operador Solaris';
+      document.getElementById('nome-usuario-centro').textContent = usuarioAtual.nome || '';
       if (usuarioAtual.avatar_url) {
         const img = document.getElementById('foto-usuario');
         img.src = usuarioAtual.avatar_url;
@@ -265,41 +234,28 @@
     }
 
     async function carregarDados() {
-      const salvoLocal = JSON.parse(localStorage.getItem('solaris_usuario') || 'null');
-      if (salvoLocal) aplicarUsuario(salvoLocal);
+      if (usuarioAtual?.nome) aplicarUsuario(usuarioAtual);
+      const query = usuarioAtual?.id ? `?user_id=${usuarioAtual.id}` : '';
 
       try {
-        const [ovResp, projResp] = await Promise.all([
-          fetch('/api/overview'),
-          fetch('/api/stats/projects')
-        ]);
+        const ovResp = await fetch(`/api/overview${query}`, { headers: apiHeaders() });
+        const ov = await ovResp.json().catch(() => ({}));
 
-        if (ovResp.ok && !salvoLocal) {
-          const ov = await ovResp.json();
-          if (ov.usuario) aplicarUsuario(ov.usuario);
+        if (!ovResp.ok) {
+          mostrarAviso(ov.error || '');
+          return;
         }
 
-        if (projResp.ok) {
-          const todos = await projResp.json();
-          top3Projetos = ordenarMaisUrgentes(todos).slice(0, 3);
-          renderAneis();
+        if (ov.usuario) {
+          aplicarUsuario(ov.usuario);
+          localStorage.setItem('solaris_usuario', JSON.stringify(usuarioAtual));
         }
-      } catch (_) {
-        mostrarAviso('Falha ao sincronizar telemetria com a Solaris Corp.');
-      }
-    }
 
-    async function novaTarefa() {
-      const alvo = top3Projetos[0];
-      if (!alvo) {
-        mostrarAviso('Registre um projeto na aba "projetos" antes de alocar tarefas.');
-        return;
-      }
-
-      const resp = await fetch(`/api/stats/projects/${alvo.id}/increment-task`, { method: 'POST' });
-      if (resp.ok) {
-        await carregarDados();
-        mostrarAviso(`+1 etapa concluída em "${alvo.nome}" gravada na matriz.`);
+        top3Projetos = ov.top3 || [];
+        renderAneis();
+        mostrarAviso(ov.message || '');
+      } catch (err) {
+        mostrarAviso(err?.message || '');
       }
     }
 
@@ -310,15 +266,17 @@
       aplicarUsuario(usuarioAtual);
       localStorage.setItem('solaris_usuario', JSON.stringify(usuarioAtual));
 
-      await fetch('/api/overview/user', {
+      const resp = await fetch('/api/overview/user', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: apiHeaders(),
         body: JSON.stringify({
           id: usuarioAtual.id,
           nome: usuarioAtual.nome,
           avatar_url: usuarioAtual.avatar_url
         })
       });
+      const data = await resp.json().catch(() => ({}));
+      mostrarAviso(data.message || data.error || '');
     }
 
     function trocarFoto(event) {
@@ -329,15 +287,17 @@
         usuarioAtual.avatar_url = e.target.result;
         aplicarUsuario(usuarioAtual);
         localStorage.setItem('solaris_usuario', JSON.stringify(usuarioAtual));
-        await fetch('/api/overview/user', {
+        const resp = await fetch('/api/overview/user', {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: apiHeaders(),
           body: JSON.stringify({
             id: usuarioAtual.id,
             nome: usuarioAtual.nome,
             avatar_url: usuarioAtual.avatar_url
           })
         });
+        const data = await resp.json().catch(() => ({}));
+        mostrarAviso(data.message || data.error || '');
       };
       leitor.readAsDataURL(arquivo);
     }
@@ -348,8 +308,8 @@
 
     function filtrarVisualizacao(termo) {
       const q = termo.trim().toLowerCase();
-      ['a', 'b', 'c'].forEach((letra, idx) => {
-        const el = document.getElementById(`label-ring-${letra}`);
+      [1, 2, 3].forEach((num, idx) => {
+        const el = document.getElementById(`label-ring-${num}`);
         const proj = top3Projetos[idx];
         const match = !q || (proj && proj.nome.toLowerCase().includes(q));
         el.classList.toggle('opacity-35', !match);
@@ -357,17 +317,11 @@
     }
 
     function mostrarAviso(msg) {
-      document.getElementById('feedback-bar').textContent = msg;
+      document.getElementById('feedback-bar').textContent = msg || '';
     }
 
     function alternarBusca() {
       document.getElementById('barra-busca').classList.toggle('hidden');
-    }
-
-    function toggleSidebarMobile() {
-      const side = document.getElementById('sidebar-esq');
-      side.classList.toggle('hidden');
-      side.classList.toggle('flex');
     }
 
     carregarDados();

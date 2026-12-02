@@ -7,9 +7,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const SERVICE_NAME = 'time-analytics-service';
 
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '10mb' }));
 
-// Métricas Prometheus
 const register = new client.Registry();
 client.collectDefaultMetrics({ register });
 
@@ -61,7 +60,53 @@ function verificarSenha(senha, armazenado) {
   );
 }
 
+async function resolveUserId(req) {
+  const raw = req.query.user_id || req.headers['x-user-id'] || (req.body && req.body.usuario_id);
+  if (raw && !Number.isNaN(Number(raw))) {
+    return Number(raw);
+  }
+  const jaci = await pool.query("SELECT id FROM usuarios WHERE email = 'jaci@solaris.io' LIMIT 1");
+  if (jaci.rows.length > 0) return jaci.rows[0].id;
+  const first = await pool.query('SELECT id FROM usuarios ORDER BY id ASC LIMIT 1');
+  return first.rows.length > 0 ? first.rows[0].id : null;
+}
+
+const PESO_IMPORTANCIA = {
+  'Crítica': 1,
+  'Alta': 2,
+  'Média': 3,
+  'Baixa': 4,
+  'Hobby': 5
+};
+
+function parsePrazoScore(prazoStr) {
+  const partes = String(prazoStr || '').split('/');
+  if (partes.length >= 2) {
+    const dia = Number(partes[0]) || 99;
+    const mes = Number(partes[1]) || 99;
+    return mes * 100 + dia;
+  }
+  return 9999;
+}
+
+function ordenarUrgentes(projetos) {
+  return [...projetos].sort((a, b) => {
+    const pA = PESO_IMPORTANCIA[a.importancia] ?? 9;
+    const pB = PESO_IMPORTANCIA[b.importancia] ?? 9;
+    if (pA !== pB) return pA - pB;
+    const dA = parsePrazoScore(a.prazo);
+    const dB = parsePrazoScore(b.prazo);
+    if (dA !== dB) return dA - dB;
+    return a.id - b.id;
+  });
+}
+
 app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-User-Id');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+
   const end = httpRequestDuration.startTimer({ service: SERVICE_NAME, method: req.method, route: req.path });
   res.on('finish', () => {
     end();
@@ -84,7 +129,7 @@ app.get('/health', async (req, res) => {
     res.json({ status: 'ok', service: SERVICE_NAME, db: 'connected' });
   } catch (err) {
     logJson('ERROR', 'Healthcheck failed', { error: err.message });
-    res.status(500).json({ status: 'error', service: SERVICE_NAME });
+    res.status(500).json({ status: 'error', service: SERVICE_NAME, error: 'Falha ao sincronizar telemetria com a Solaris Corp.' });
   }
 });
 
@@ -93,29 +138,43 @@ app.get('/metrics', async (req, res) => {
   res.end(await register.metrics());
 });
 
-// Autenticação: Cadastro e Login
+// ============================================================================
+// AUTENTICAÇÃO (Cadastro com email, senha e foto + Login)
+// ============================================================================
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { nome, email, senha } = req.body || {};
-    if (!nome || !email || !senha || senha.length < 8) {
-      return res.status(400).json({ error: 'Nome, email e senha (mínimo 8 caracteres) são obrigatórios' });
+    const { nome, email, senha, avatar_url, foto } = req.body || {};
+    if (!email || !senha || String(senha).length < 8) {
+      return res.status(400).json({
+        error: 'Email e senha (mínimo 8 caracteres) são obrigatórios para registrar operador.'
+      });
     }
 
-    const emailNorm = email.trim().toLowerCase();
+    const emailNorm = String(email).trim().toLowerCase();
+    const nomeFinal = (nome && String(nome).trim()) || emailNorm.split('@')[0];
+    const fotoFinal = avatar_url || foto || null;
+
     const existente = await pool.query('SELECT id FROM usuarios WHERE email = $1', [emailNorm]);
     if (existente.rows.length > 0) {
-      return res.status(409).json({ error: 'Este email já está cadastrado' });
+      return res.status(409).json({ error: 'Este email já está vinculado à Solaris Corp.' });
     }
 
-    const senhaHash = hashSenha(senha);
+    const senhaHash = hashSenha(String(senha));
     const created = await pool.query(
-      'INSERT INTO usuarios (nome, email, senha_hash) VALUES ($1, $2, $3) RETURNING id, nome, email, avatar_url',
-      [nome.trim(), emailNorm, senhaHash]
+      `INSERT INTO usuarios (nome, email, senha_hash, avatar_url)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, nome, email, avatar_url`,
+      [nomeFinal, emailNorm, senhaHash, fotoFinal]
     );
-    res.status(201).json({ usuario: created.rows[0] });
+
+    const usuario = created.rows[0];
+    res.status(201).json({
+      usuario,
+      message: 'Sua conta foi registrada e sua bio-assinatura foi vinculada aos coletores da Solaris Corp.'
+    });
   } catch (err) {
     logJson('ERROR', 'Register failed', { error: err.message });
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Falha ao registrar operador no núcleo Solaris.' });
   }
 });
 
@@ -123,133 +182,393 @@ app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, senha } = req.body || {};
     if (!email || !senha) {
-      return res.status(400).json({ error: 'Email e senha são obrigatórios' });
+      return res.status(400).json({ error: 'Email e senha são obrigatórios.' });
     }
 
-    const emailNorm = email.trim().toLowerCase();
+    const emailNorm = String(email).trim().toLowerCase();
     const found = await pool.query(
       'SELECT id, nome, email, avatar_url, senha_hash FROM usuarios WHERE email = $1 LIMIT 1',
       [emailNorm]
     );
 
     if (found.rows.length === 0) {
-      return res.status(401).json({ error: 'Credenciais inválidas' });
+      return res.status(401).json({ error: 'Credenciais inválidas. Confira email e senha.' });
     }
 
     const user = found.rows[0];
-    if (user.senha_hash && !verificarSenha(senha, user.senha_hash)) {
-      return res.status(401).json({ error: 'Credenciais inválidas' });
+    if (user.senha_hash && !verificarSenha(String(senha), user.senha_hash)) {
+      return res.status(401).json({ error: 'Credenciais inválidas. Confira email e senha.' });
     }
 
     const { senha_hash, ...usuarioSeguro } = user;
-    res.json({ usuario: usuarioSeguro });
+    res.json({
+      usuario: usuarioSeguro,
+      message: 'Credenciais verificadas. Seu terminal está pronto para sincronizar com o painel Solaris.'
+    });
   } catch (err) {
     logJson('ERROR', 'Login failed', { error: err.message });
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Falha de comunicação com o núcleo Solaris.' });
   }
 });
 
-// Página Inicial: Usuário e 3 anéis
+// ============================================================================
+// PAINEL PRINCIPAL (Usuário + Top 3 projetos mais urgentes + mensagens do servidor)
+// ============================================================================
 app.get('/api/overview', async (req, res) => {
-  const userRes = await pool.query('SELECT id, nome, email, avatar_url FROM usuarios ORDER BY id ASC LIMIT 1');
-  const ringsRes = await pool.query('SELECT proj_a, proj_b, proj_c FROM aneis_progresso ORDER BY id ASC LIMIT 1');
-  res.json({
-    usuario: userRes.rows[0] || { nome: 'Usuário Solaris' },
-    aneis: ringsRes.rows[0] || { proj_a: 0, proj_b: 0, proj_c: 0 }
-  });
+  try {
+    const userId = await resolveUserId(req);
+    const userRes = userId
+      ? await pool.query('SELECT id, nome, email, avatar_url FROM usuarios WHERE id = $1', [userId])
+      : { rows: [] };
+
+    const usuario = userRes.rows[0] || { id: null, nome: 'Jaci Moura Neto', email: 'jaci@solaris.io', avatar_url: '' };
+
+    const projRes = usuario.id
+      ? await pool.query('SELECT * FROM projetos WHERE usuario_id = $1 ORDER BY id ASC', [usuario.id])
+      : await pool.query('SELECT * FROM projetos ORDER BY id ASC');
+
+    const urgentes = ordenarUrgentes(projRes.rows).slice(0, 3);
+    const statusMessage = urgentes.length > 0
+      ? `Diretiva prioritária: ${urgentes[0].nome} (${urgentes[0].importancia} • janela ${urgentes[0].prazo} • ${urgentes[0].percentual_concluido}%)`
+      : 'Nenhuma diretiva ativa registrada no núcleo de dados.';
+
+    res.json({
+      usuario,
+      top3: urgentes,
+      message: statusMessage
+    });
+  } catch (err) {
+    logJson('ERROR', 'Overview failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao sincronizar telemetria com a Solaris Corp.' });
+  }
 });
 
 app.put('/api/overview/user', async (req, res) => {
-  const { id, nome, email, avatar_url } = req.body;
-  const targetQuery = id
-    ? 'UPDATE usuarios SET nome = COALESCE($1, nome), email = COALESCE($2, email), avatar_url = COALESCE($3, avatar_url) WHERE id = $4 RETURNING id, nome, email, avatar_url'
-    : 'UPDATE usuarios SET nome = COALESCE($1, nome), email = COALESCE($2, email), avatar_url = COALESCE($3, avatar_url) WHERE id = (SELECT id FROM usuarios ORDER BY id ASC LIMIT 1) RETURNING id, nome, email, avatar_url';
-  const params = id
-    ? [nome || null, email || null, avatar_url || null, id]
-    : [nome || null, email || null, avatar_url || null];
-  const result = await pool.query(targetQuery, params);
-  res.json(result.rows[0]);
-});
+  try {
+    const { id, nome, email, avatar_url } = req.body || {};
+    const targetId = id || (await resolveUserId(req));
+    if (!targetId) return res.status(404).json({ error: 'Operador não localizado.' });
 
-// Calendário: até 3 atividades por dia/hora
-app.get('/api/calendar', async (req, res) => {
-  const result = await pool.query('SELECT id, dia, hora, tipo FROM calendario_slots ORDER BY id ASC');
-  res.json(result.rows);
-});
-
-app.post('/api/calendar', async (req, res) => {
-  const { dia, hora, tipo } = req.body;
-  if (!['projeto-b', 'reuniao', 'descanso'].includes(tipo)) {
-    return res.status(400).json({ error: 'Tipo de atividade inválido' });
+    const result = await pool.query(
+      `UPDATE usuarios
+       SET nome = COALESCE($1, nome),
+           email = COALESCE($2, email),
+           avatar_url = COALESCE($3, avatar_url)
+       WHERE id = $4
+       RETURNING id, nome, email, avatar_url`,
+      [nome || null, email || null, avatar_url !== undefined ? avatar_url : null, targetId]
+    );
+    res.json({
+      usuario: result.rows[0],
+      message: 'Identificação do operador atualizada no núcleo Solaris.'
+    });
+  } catch (err) {
+    logJson('ERROR', 'Update user failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao atualizar perfil no núcleo Solaris.' });
   }
-
-  const existentes = await pool.query(
-    'SELECT id FROM calendario_slots WHERE dia = $1 AND hora = $2 ORDER BY id ASC',
-    [dia, hora]
-  );
-
-  if (existentes.rows.length >= 3) {
-    await pool.query('DELETE FROM calendario_slots WHERE id = $1', [existentes.rows[0].id]);
-  }
-
-  const inserted = await pool.query(
-    'INSERT INTO calendario_slots (dia, hora, tipo) VALUES ($1, $2, $3) RETURNING *',
-    [dia, hora, tipo]
-  );
-  res.status(201).json(inserted.rows[0]);
 });
 
-app.delete('/api/calendar/:id', async (req, res) => {
-  await pool.query('DELETE FROM calendario_slots WHERE id = $1', [req.params.id]);
-  res.status(204).send();
-});
-
-// Estatísticas de Tempo
-app.get('/api/stats/time', async (req, res) => {
-  const periodo = req.query.periodo === 'hoje' ? 'hoje' : 'semana';
-  const result = await pool.query(
-    'SELECT categoria, horas::float AS horas FROM estatisticas_tempo WHERE periodo = $1 ORDER BY id ASC',
-    [periodo]
-  );
-  res.json({ periodo, itens: result.rows });
-});
-
-// Estatísticas de Projetos
+// ============================================================================
+// PROJETOS & TAREFAS (com data_inicio, tempo_disposto, tempo_gasto, imagem_url)
+// ============================================================================
 app.get('/api/stats/projects', async (req, res) => {
-  const { importancia } = req.query;
-  const query = importancia && importancia !== 'todas'
-    ? 'SELECT * FROM projetos WHERE importancia = $1 ORDER BY id ASC'
-    : 'SELECT * FROM projetos ORDER BY id ASC';
-  const params = importancia && importancia !== 'todas' ? [importancia] : [];
-  const result = await pool.query(query, params);
-  res.json(result.rows);
+  try {
+    const userId = await resolveUserId(req);
+    const { importancia } = req.query;
+
+    const conditions = [];
+    const params = [];
+    if (userId) {
+      params.push(userId);
+      conditions.push(`p.usuario_id = $${params.length}`);
+    }
+    if (importancia && importancia !== 'todas') {
+      params.push(importancia);
+      conditions.push(`p.importancia = $${params.length}`);
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const projRes = await pool.query(
+      `SELECT p.*,
+              COALESCE(
+                (SELECT json_agg(t ORDER BY t.id ASC) FROM tarefas t WHERE t.projeto_id = p.id),
+                '[]'::json
+              ) AS tarefas
+       FROM projetos p
+       ${where}
+       ORDER BY p.id ASC`,
+      params
+    );
+
+    res.json(projRes.rows);
+  } catch (err) {
+    logJson('ERROR', 'List projects failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao carregar projetos do núcleo Solaris.' });
+  }
 });
 
 app.post('/api/stats/projects', async (req, res) => {
-  const { nome, importancia, prazo, tarefas_concluidas, tarefas_total } = req.body;
-  if (!nome || !prazo) {
-    return res.status(400).json({ error: 'Nome e prazo são obrigatórios' });
-  }
-  const imp = ['Crítica', 'Alta', 'Média'].includes(importancia) ? importancia : 'Média';
-  const total = Math.max(1, Number(tarefas_total) || 10);
-  const concluidas = Math.min(total, Math.max(0, Number(tarefas_concluidas) || 0));
+  try {
+    const userId = await resolveUserId(req);
+    const {
+      nome,
+      descricao,
+      importancia,
+      data_inicio,
+      prazo,
+      tempo_disposto_horas,
+      imagem_url,
+      percentual_concluido,
+      tarefas_concluidas,
+      tarefas_total
+    } = req.body || {};
 
-  const inserted = await pool.query(
-    `INSERT INTO projetos (nome, importancia, prazo, tarefas_concluidas, tarefas_total)
-     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [nome.trim(), imp, prazo.trim(), concluidas, total]
-  );
-  res.status(201).json(inserted.rows[0]);
+    if (!nome || !prazo) {
+      return res.status(400).json({ error: 'Nome e prazo de entrega são obrigatórios.' });
+    }
+
+    const impValida = ['Hobby', 'Baixa', 'Média', 'Alta', 'Crítica'].includes(importancia)
+      ? importancia
+      : 'Média';
+    const total = Math.max(1, Number(tarefas_total) || 10);
+    const concluidas = Math.min(total, Math.max(0, Number(tarefas_concluidas) || 0));
+    const pct = percentual_concluido !== undefined && percentual_concluido !== ''
+      ? Math.min(100, Math.max(0, Number(percentual_concluido) || 0))
+      : Math.round((concluidas / total) * 100);
+
+    const inserted = await pool.query(
+      `INSERT INTO projetos (
+         usuario_id, nome, descricao, importancia, data_inicio, prazo,
+         tempo_disposto_horas, imagem_url, percentual_concluido, tarefas_concluidas, tarefas_total
+       )
+       VALUES ($1, $2, $3, $4, COALESCE($5::date, CURRENT_DATE), $6, $7, $8, $9, $10, $11)
+       RETURNING *`,
+      [
+        userId,
+        String(nome).trim(),
+        descricao ? String(descricao).trim() : null,
+        impValida,
+        data_inicio || null,
+        String(prazo).trim(),
+        Number(tempo_disposto_horas) || 20,
+        imagem_url ? String(imagem_url).trim() : null,
+        pct,
+        concluidas,
+        total
+      ]
+    );
+
+    res.status(201).json({
+      projeto: inserted.rows[0],
+      message: `Projeto "${inserted.rows[0].nome}" registrado na matriz Solaris.`
+    });
+  } catch (err) {
+    logJson('ERROR', 'Create project failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao registrar projeto no núcleo Solaris.' });
+  }
+});
+
+app.post('/api/stats/projects/:id/tasks', async (req, res) => {
+  try {
+    const userId = await resolveUserId(req);
+    const projetoId = Number(req.params.id);
+    const { titulo, descricao, data_inicio, prazo, tempo_gasto_horas, concluida } = req.body || {};
+
+    if (!titulo || !String(titulo).trim()) {
+      return res.status(400).json({ error: 'Título da tarefa é obrigatório.' });
+    }
+
+    const inserted = await pool.query(
+      `INSERT INTO tarefas (projeto_id, usuario_id, titulo, descricao, data_inicio, prazo, tempo_gasto_horas, concluida)
+       VALUES ($1, $2, $3, $4, COALESCE($5::date, CURRENT_DATE), $6::date, $7, $8)
+       RETURNING *`,
+      [
+        projetoId,
+        userId,
+        String(titulo).trim(),
+        descricao ? String(descricao).trim() : null,
+        data_inicio || null,
+        prazo || null,
+        Number(tempo_gasto_horas) || 0,
+        Boolean(concluida)
+      ]
+    );
+
+    // Recalcula percentual do projeto com base nas tarefas se houver tarefas
+    const stats = await pool.query(
+      'SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE concluida)::int AS done FROM tarefas WHERE projeto_id = $1',
+      [projetoId]
+    );
+    if (stats.rows[0].total > 0) {
+      const pct = Math.round((stats.rows[0].done / stats.rows[0].total) * 100);
+      await pool.query(
+        'UPDATE projetos SET tarefas_total = $1, tarefas_concluidas = $2, percentual_concluido = $3 WHERE id = $4',
+        [stats.rows[0].total, stats.rows[0].done, pct, projetoId]
+      );
+    }
+
+    res.status(201).json({
+      tarefa: inserted.rows[0],
+      message: 'Tarefa vinculada ao projeto no núcleo Solaris.'
+    });
+  } catch (err) {
+    logJson('ERROR', 'Create task failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao registrar tarefa no núcleo Solaris.' });
+  }
+});
+
+app.patch('/api/tasks/:id/toggle', async (req, res) => {
+  try {
+    const taskId = Number(req.params.id);
+    const { tempo_gasto_horas } = req.body || {};
+    const updated = await pool.query(
+      `UPDATE tarefas
+       SET concluida = NOT concluida,
+           tempo_gasto_horas = COALESCE($1, tempo_gasto_horas)
+       WHERE id = $2
+       RETURNING *`,
+      [tempo_gasto_horas !== undefined ? Number(tempo_gasto_horas) : null, taskId]
+    );
+    if (updated.rows.length === 0) return res.status(404).json({ error: 'Tarefa não encontrada.' });
+
+    const projetoId = updated.rows[0].projeto_id;
+    const stats = await pool.query(
+      'SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE concluida)::int AS done FROM tarefas WHERE projeto_id = $1',
+      [projetoId]
+    );
+    if (stats.rows[0].total > 0) {
+      const pct = Math.round((stats.rows[0].done / stats.rows[0].total) * 100);
+      await pool.query(
+        'UPDATE projetos SET tarefas_total = $1, tarefas_concluidas = $2, percentual_concluido = $3 WHERE id = $4',
+        [stats.rows[0].total, stats.rows[0].done, pct, projetoId]
+      );
+    }
+
+    res.json({ tarefa: updated.rows[0], message: 'Status da tarefa atualizado.' });
+  } catch (err) {
+    logJson('ERROR', 'Toggle task failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao atualizar tarefa.' });
+  }
 });
 
 app.post('/api/stats/projects/:id/increment-task', async (req, res) => {
-  const result = await pool.query(
-    `UPDATE projetos
-     SET tarefas_concluidas = LEAST(tarefas_total, tarefas_concluidas + 1)
-     WHERE id = $1 RETURNING *`,
-    [req.params.id]
-  );
-  res.json(result.rows[0]);
+  try {
+    const result = await pool.query(
+      `UPDATE projetos
+       SET tarefas_concluidas = LEAST(tarefas_total, tarefas_concluidas + 1),
+           percentual_concluido = LEAST(100, ROUND(((LEAST(tarefas_total, tarefas_concluidas + 1))::numeric / GREATEST(1, tarefas_total)) * 100))
+       WHERE id = $1
+       RETURNING *`,
+      [req.params.id]
+    );
+    const proj = result.rows[0];
+    res.json({
+      ...proj,
+      message: proj
+        ? `+1 etapa concluída em "${proj.nome}" gravada na matriz.`
+        : 'Diretiva não localizada.'
+    });
+  } catch (err) {
+    logJson('ERROR', 'Increment task failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao registrar etapa no núcleo Solaris.' });
+  }
+});
+
+// ============================================================================
+// AGENDA DO USUÁRIO (Tarefas de projetos + Reuniões + Repouso)
+// ============================================================================
+app.get('/api/calendar', async (req, res) => {
+  try {
+    const userId = await resolveUserId(req);
+    const result = userId
+      ? await pool.query(
+          `SELECT cs.id, cs.usuario_id, cs.projeto_id, cs.tarefa_id, cs.titulo, cs.dia, cs.hora, cs.tipo,
+                  p.nome AS projeto_nome
+           FROM calendario_slots cs
+           LEFT JOIN projetos p ON p.id = cs.projeto_id
+           WHERE cs.usuario_id = $1
+           ORDER BY cs.id ASC`,
+          [userId]
+        )
+      : await pool.query('SELECT * FROM calendario_slots ORDER BY id ASC');
+    res.json(result.rows);
+  } catch (err) {
+    logJson('ERROR', 'Load calendar failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao carregar agenda do operador.' });
+  }
+});
+
+app.post('/api/calendar', async (req, res) => {
+  try {
+    const userId = await resolveUserId(req);
+    const { dia, hora, tipo, titulo, projeto_id, tarefa_id } = req.body || {};
+    const tiposValidos = ['tarefa', 'projeto-b', 'reuniao', 'descanso', 'repouso', 'outro'];
+    if (!tiposValidos.includes(tipo)) {
+      return res.status(400).json({ error: 'Tipo de atividade inválido na agenda.' });
+    }
+
+    const existentes = await pool.query(
+      'SELECT id FROM calendario_slots WHERE usuario_id = $1 AND dia = $2 AND hora = $3 ORDER BY id ASC',
+      [userId, dia, hora]
+    );
+
+    if (existentes.rows.length >= 3) {
+      await pool.query('DELETE FROM calendario_slots WHERE id = $1', [existentes.rows[0].id]);
+    }
+
+    const inserted = await pool.query(
+      `INSERT INTO calendario_slots (usuario_id, projeto_id, tarefa_id, titulo, dia, hora, tipo)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING *`,
+      [
+        userId,
+        projeto_id ? Number(projeto_id) : null,
+        tarefa_id ? Number(tarefa_id) : null,
+        titulo ? String(titulo).trim() : null,
+        dia,
+        hora,
+        tipo
+      ]
+    );
+    res.status(201).json({
+      slot: inserted.rows[0],
+      message: 'Atividade alocada na agenda orbital.'
+    });
+  } catch (err) {
+    logJson('ERROR', 'Create calendar slot failed', { error: err.message });
+    res.status(500).json({ error: 'Falha ao gravar atividade na agenda.' });
+  }
+});
+
+app.delete('/api/calendar/:id', async (req, res) => {
+  try {
+    await pool.query('DELETE FROM calendario_slots WHERE id = $1', [req.params.id]);
+    res.status(204).send();
+  } catch (err) {
+    res.status(500).json({ error: 'Falha ao remover atividade da agenda.' });
+  }
+});
+
+// ============================================================================
+// ESTATÍSTICAS DE TEMPO
+// ============================================================================
+app.get('/api/stats/time', async (req, res) => {
+  try {
+    const userId = await resolveUserId(req);
+    const periodo = req.query.periodo === 'hoje' ? 'hoje' : 'semana';
+    const result = userId
+      ? await pool.query(
+          'SELECT categoria, horas::float AS horas FROM estatisticas_tempo WHERE usuario_id = $1 AND periodo = $2 ORDER BY id ASC',
+          [userId, periodo]
+        )
+      : await pool.query(
+          'SELECT categoria, horas::float AS horas FROM estatisticas_tempo WHERE periodo = $1 ORDER BY id ASC',
+          [periodo]
+        );
+    res.json({ periodo, itens: result.rows });
+  } catch (err) {
+    res.status(500).json({ error: 'Falha ao carregar telemetria de horas.' });
+  }
 });
 
 app.listen(PORT, () => {

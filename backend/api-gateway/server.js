@@ -21,8 +21,8 @@ const gatewayRequestsTotal = new client.Counter({
 
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-User-Id');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -47,17 +47,36 @@ app.get('/metrics', async (req, res) => {
   res.end(await register.metrics());
 });
 
-// Mantém o prefixo /api/... completo ao encaminhar para os microsserviços
 app.use(createProxyMiddleware({
   target: TIME_SERVICE_URL,
   changeOrigin: true,
-  pathFilter: ['/api/auth', '/api/overview', '/api/calendar', '/api/stats']
+  pathFilter: ['/api/auth', '/api/overview', '/api/calendar', '/api/stats', '/api/projects', '/api/tasks'],
+  on: {
+    error: (err, req, res) => {
+      if (!res.headersSent) {
+        res.status(502).json({
+          error: 'Falha ao sincronizar telemetria com a Solaris Corp.',
+          detail: err.message
+        });
+      }
+    }
+  }
 }));
 
 app.use(createProxyMiddleware({
   target: COMMS_SERVICE_URL,
   changeOrigin: true,
-  pathFilter: ['/api/comms', '/api/notes']
+  pathFilter: ['/api/comms', '/api/notes'],
+  on: {
+    error: (err, req, res) => {
+      if (!res.headersSent) {
+        res.status(502).json({
+          error: 'Canal de comunicações indisponível no núcleo Solaris.',
+          detail: err.message
+        });
+      }
+    }
+  }
 }));
 
 app.listen(PORT, () => {
