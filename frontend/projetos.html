@@ -28,29 +28,29 @@
       transform: scale(0.87) translateY(6px);
     }
 
-    /* Animação 3D da tampa da pasta abrindo */
+    /* Animação 3D prolongada da tampa da pasta abrindo */
     .folder-cover {
       transform-origin: bottom center;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, filter 0.42s ease;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.75s ease, filter 0.75s ease;
       will-change: transform;
     }
     .folder-tab-group {
       transform-origin: bottom left;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
     }
     .folder-opening .folder-cover {
-      transform: rotateX(-28deg) translateY(12px) scale(1.03);
-      box-shadow: 0 -16px 45px rgba(214, 74, 43, 0.55), 0 25px 50px rgba(0, 0, 0, 0.85);
-      filter: brightness(1.15);
+      transform: rotateX(-34deg) translateY(16px) scale(1.04);
+      box-shadow: 0 -20px 55px rgba(214, 74, 43, 0.6), 0 30px 60px rgba(0, 0, 0, 0.9);
+      filter: brightness(1.18);
     }
     .folder-opening .folder-tab-group {
-      transform: translateY(-6px) scale(0.98);
-      opacity: 0.7;
+      transform: translateY(-8px) scale(0.97);
+      opacity: 0.65;
     }
 
-    /* Animação de expansão do modal emergindo da pasta */
+    /* Aparição gradual e suave do modal */
     #modal-pasta {
-      transition: opacity 0.32s ease, backdrop-filter 0.32s ease;
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.65s ease;
     }
     #modal-pasta.modal-closed {
       opacity: 0;
@@ -61,10 +61,11 @@
       pointer-events: auto;
     }
     #modal-pasta-box {
-      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+      will-change: transform, opacity;
     }
     #modal-pasta.modal-closed #modal-pasta-box {
-      transform: scale(0.82) translateY(28px);
+      transform: scale(0.92) translateY(18px);
       opacity: 0;
     }
     #modal-pasta.modal-open #modal-pasta-box {
@@ -392,9 +393,9 @@
       }
 
       setTimeout(() => {
-        abrirModalPasta(proj);
+        abrirModalPasta(proj, true);
         abrindoPasta = false;
-      }, 260);
+      }, 460);
     }
 
     function renderCarrossel() {
@@ -454,7 +455,7 @@
       if (e.key === 'ArrowRight') moverCarrossel(1);
     });
 
-    function abrirModalPasta(proj) {
+    function abrirModalPasta(proj, animarEntrada = false) {
       projetoModalAtual = proj;
       document.getElementById('modal-proj-img').src = proj.imagem_url || fallbackSvg;
       document.getElementById('modal-proj-imp').textContent = proj.importancia;
@@ -466,12 +467,20 @@
 
       renderTarefasModal(proj.tarefas || []);
       const modal = document.getElementById('modal-pasta');
+
+      if (animarEntrada) {
+        modal.classList.remove('modal-open');
+        modal.classList.add('modal-closed');
+      }
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
       requestAnimationFrame(() => {
-        modal.classList.remove('modal-closed');
-        modal.classList.add('modal-open');
+        requestAnimationFrame(() => {
+          modal.classList.remove('modal-closed');
+          modal.classList.add('modal-open');
+        });
       });
     }
 
@@ -490,7 +499,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         projetoModalAtual = null;
-      }, 320);
+      }, 650);
     }
 
     function renderTarefasModal(tarefas) {
@@ -545,7 +554,7 @@
 
       if (projetoModalAtual) {
         const atualizado = projetos.find((x) => x.id === projetoModalAtual.id);
-        if (atualizado) abrirModalPasta(atualizado);
+        if (atualizado) abrirModalPasta(atualizado, false);
       }
     }
 
