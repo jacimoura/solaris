@@ -14,6 +14,7 @@
       transform: scale(1) translateY(0);
       opacity: 1;
       z-index: 20;
+      perspective: 1200px;
       box-shadow: 0 22px 55px rgba(214, 74, 43, 0.35);
     }
     .folder-slot-side {
@@ -26,6 +27,51 @@
       opacity: 0.72;
       transform: scale(0.87) translateY(6px);
     }
+
+    /* Animação 3D da tampa da pasta abrindo */
+    .folder-cover {
+      transform-origin: bottom center;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, filter 0.42s ease;
+      will-change: transform;
+    }
+    .folder-tab-group {
+      transform-origin: bottom left;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .folder-opening .folder-cover {
+      transform: rotateX(-28deg) translateY(12px) scale(1.03);
+      box-shadow: 0 -16px 45px rgba(214, 74, 43, 0.55), 0 25px 50px rgba(0, 0, 0, 0.85);
+      filter: brightness(1.15);
+    }
+    .folder-opening .folder-tab-group {
+      transform: translateY(-6px) scale(0.98);
+      opacity: 0.7;
+    }
+
+    /* Animação de expansão do modal emergindo da pasta */
+    #modal-pasta {
+      transition: opacity 0.32s ease, backdrop-filter 0.32s ease;
+    }
+    #modal-pasta.modal-closed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #modal-pasta.modal-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #modal-pasta-box {
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+    }
+    #modal-pasta.modal-closed #modal-pasta-box {
+      transform: scale(0.82) translateY(28px);
+      opacity: 0;
+    }
+    #modal-pasta.modal-open #modal-pasta-box {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -193,8 +239,8 @@
   </div>
 
   <!-- Modal de Detalhes & Grid Box de Atividades da Pasta Selecionada -->
-  <div id="modal-pasta" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl max-w-4xl w-full p-6 text-[#ebd6bf] shadow-[0_0_45px_rgba(214,74,43,0.45)] relative max-h-[90vh] overflow-y-auto space-y-5">
+  <div id="modal-pasta" onclick="if (event.target === this) fecharModalPasta()" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden modal-closed items-center justify-center p-4 z-50">
+    <div id="modal-pasta-box" class="bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl max-w-4xl w-full p-6 text-[#ebd6bf] shadow-[0_0_45px_rgba(214,74,43,0.45)] relative max-h-[90vh] overflow-y-auto space-y-5">
       <button type="button" onclick="fecharModalPasta()" class="absolute top-4 right-4 text-[#ebd6bf]/60 hover:text-white text-2xl font-bold cursor-pointer">&times;</button>
 
       <div class="flex flex-col sm:flex-row gap-4 items-start">
@@ -240,6 +286,7 @@
     let projetos = [];
     let indiceAtivo = 0;
     let projetoModalAtual = null;
+    let abrindoPasta = false;
 
     const fallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'>
@@ -276,7 +323,7 @@
       folderEl.id = `pasta-slot-${papel}`;
       folderEl.onclick = () => {
         if (ehCentro) {
-          abrirModalPasta(p);
+          animarAberturaPasta(p, folderEl);
         } else {
           indiceAtivo = idx;
           renderCarrossel();
@@ -291,15 +338,15 @@
 
       folderEl.innerHTML = `
         <!-- Aba Superior da Pasta -->
-        <div class="flex items-end">
+        <div class="folder-tab-group flex items-end">
           <div class="folder-tab bg-[#261311] border-t-2 border-l-2 border-[#d64a2b] px-4 pr-10 py-2 max-w-[88%]">
             <span class="block text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">${p.importancia} • PRAZO ${p.prazo}</span>
             <h2 class="font-bold ${ehCentro ? 'text-sm sm:text-base' : 'text-xs'} text-[#ebd6bf] truncate">${p.nome}</h2>
           </div>
         </div>
 
-        <!-- Corpo da Pasta -->
-        <div class="flex-1 bg-gradient-to-b from-[#221110] to-[#140909] border-2 border-[#d64a2b] rounded-b-2xl rounded-tr-2xl ${ehCentro ? 'p-4 sm:p-5 space-y-4' : 'p-3.5 space-y-3'} flex flex-col justify-between shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
+        <!-- Corpo da Pasta (tampa que gira ao abrir) -->
+        <div class="folder-cover flex-1 bg-gradient-to-b from-[#221110] to-[#140909] border-2 border-[#d64a2b] rounded-b-2xl rounded-tr-2xl ${ehCentro ? 'p-4 sm:p-5 space-y-4' : 'p-3.5 space-y-3'} flex flex-col justify-between shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
           <div class="relative rounded-xl overflow-hidden border-2 border-[#ebd6bf]/30 shadow-[0_8px_22px_rgba(0,0,0,0.75)] ${ehCentro ? 'h-48 sm:h-56' : 'h-36'} bg-[#0c0505]">
             <img src="${imgSrc}" onerror="this.src='${fallbackSvg}'" alt="${p.nome}" class="w-full h-full object-cover" />
             <div class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#0c0505]/90 border border-[#d64a2b] font-mono text-xs font-bold text-[#d64a2b]">
@@ -334,6 +381,20 @@
       `;
 
       return folderEl;
+    }
+
+    function animarAberturaPasta(proj, folderEl) {
+      if (abrindoPasta) return;
+      abrindoPasta = true;
+
+      if (folderEl) {
+        folderEl.classList.add('folder-opening');
+      }
+
+      setTimeout(() => {
+        abrirModalPasta(proj);
+        abrindoPasta = false;
+      }, 260);
     }
 
     function renderCarrossel() {
@@ -407,13 +468,29 @@
       const modal = document.getElementById('modal-pasta');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      requestAnimationFrame(() => {
+        modal.classList.remove('modal-closed');
+        modal.classList.add('modal-open');
+      });
     }
 
     function fecharModalPasta() {
       const modal = document.getElementById('modal-pasta');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      projetoModalAtual = null;
+      const pastaCentro = document.getElementById('pasta-slot-center');
+
+      modal.classList.remove('modal-open');
+      modal.classList.add('modal-closed');
+
+      if (pastaCentro) {
+        pastaCentro.classList.remove('folder-opening');
+      }
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        projetoModalAtual = null;
+      }, 320);
     }
 
     function renderTarefasModal(tarefas) {
