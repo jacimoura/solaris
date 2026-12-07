@@ -10,9 +10,21 @@
     .folder-tab {
       clip-path: polygon(0 0, 82% 0, 100% 100%, 0% 100%);
     }
-    .folder-card-active {
-      transform: translateY(-6px) scale(1.01);
-      box-shadow: 0 18px 45px rgba(214, 74, 43, 0.35);
+    .folder-slot-center {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      z-index: 20;
+      box-shadow: 0 22px 55px rgba(214, 74, 43, 0.35);
+    }
+    .folder-slot-side {
+      transform: scale(0.84) translateY(10px);
+      opacity: 0.45;
+      z-index: 10;
+      filter: brightness(0.85);
+    }
+    .folder-slot-side:hover {
+      opacity: 0.72;
+      transform: scale(0.87) translateY(6px);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -50,7 +62,7 @@
 
   <div class="flex-1 flex flex-col relative">
     <main class="flex-1 p-4 md:p-6 pr-28 sm:pr-36 w-full flex flex-col justify-between space-y-4">
-      <!-- Cabeçalho Compacto com Controles do Carrossel -->
+      <!-- Cabeçalho Compacto -->
       <header class="solar-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Arquivo de Diretivas</p>
@@ -70,15 +82,6 @@
           <button type="button" onclick="toggleFormNovoProjeto()" class="btn-solar px-3.5 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider cursor-pointer">
             + Novo Projeto
           </button>
-
-          <div class="flex items-center gap-1.5 ml-1">
-            <button type="button" onclick="moverCarrossel(-1)" class="w-9 h-9 rounded-lg bg-[#0c0505] border border-[#d64a2b]/60 hover:border-[#d64a2b] text-[#ebd6bf] flex items-center justify-center cursor-pointer" title="Pasta Anterior">
-              &larr;
-            </button>
-            <button type="button" onclick="moverCarrossel(1)" class="w-9 h-9 rounded-lg bg-[#0c0505] border border-[#d64a2b]/60 hover:border-[#d64a2b] text-[#ebd6bf] flex items-center justify-center cursor-pointer" title="Próxima Pasta">
-              &rarr;
-            </button>
-          </div>
         </div>
       </header>
 
@@ -101,12 +104,42 @@
         </button>
       </form>
 
-      <!-- Carrossel de Pastas ocupando a maioria da tela -->
-      <section class="flex-1 flex flex-col justify-center min-h-[430px]">
-        <div id="carrossel-pastas" class="flex gap-6 overflow-x-auto no-scrollbar py-4 px-2 snap-x snap-mandatory items-stretch">
-          <!-- Pastas injetadas via JS -->
+      <!-- Carrossel em Palco com Pasta Central Maior e Laterais Translúcidas -->
+      <section class="flex-1 flex flex-col justify-center min-h-[450px]">
+        <div class="relative flex items-center justify-center gap-2 sm:gap-5 px-2 sm:px-6 py-4">
+          <!-- Botão Seta Esquerda -->
+          <button
+            type="button"
+            onclick="moverCarrossel(-1)"
+            aria-label="Pasta Anterior"
+            class="z-30 shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
+            title="Pasta Anterior"
+          >
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- Três Slots Visíveis (Esquerda, Centro em Destaque, Direita) -->
+          <div id="carrossel-pastas" class="flex-1 max-w-6xl flex items-center justify-center gap-2 sm:gap-4 overflow-visible">
+            <!-- Pastas injetadas via JS -->
+          </div>
+
+          <!-- Botão Seta Direita -->
+          <button
+            type="button"
+            onclick="moverCarrossel(1)"
+            aria-label="Próxima Pasta"
+            class="z-30 shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
+            title="Próxima Pasta"
+          >
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
-        <div id="indicadores-carrossel" class="flex justify-center items-center gap-2 mt-2"></div>
+
+        <div id="indicadores-carrossel" class="flex justify-center items-center gap-2 mt-3"></div>
       </section>
 
       <p id="feedback-projetos" class="text-xs font-mono text-[#ebd6bf]/70 text-center min-h-[16px]"></p>
@@ -159,9 +192,9 @@
     </aside>
   </div>
 
-  <!-- Modal de Detalhes & Tarefas da Pasta Selecionada -->
+  <!-- Modal de Detalhes & Grid Box de Atividades da Pasta Selecionada -->
   <div id="modal-pasta" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl max-w-3xl w-full p-6 text-[#ebd6bf] shadow-[0_0_45px_rgba(214,74,43,0.45)] relative max-h-[90vh] overflow-y-auto space-y-5">
+    <div class="bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl max-w-4xl w-full p-6 text-[#ebd6bf] shadow-[0_0_45px_rgba(214,74,43,0.45)] relative max-h-[90vh] overflow-y-auto space-y-5">
       <button type="button" onclick="fecharModalPasta()" class="absolute top-4 right-4 text-[#ebd6bf]/60 hover:text-white text-2xl font-bold cursor-pointer">&times;</button>
 
       <div class="flex flex-col sm:flex-row gap-4 items-start">
@@ -179,22 +212,25 @@
 
       <!-- Nova Tarefa vinculada a este Projeto -->
       <form onsubmit="criarTarefaProjeto(event)" class="bg-[#0c0505] border border-[#ebd6bf]/15 rounded-xl p-4 space-y-3">
-        <h3 class="text-xs font-mono uppercase tracking-wider text-[#d64a2b] font-bold">Registrar Tarefa no Projeto</h3>
+        <h3 class="text-xs font-mono uppercase tracking-wider text-[#d64a2b] font-bold">Registrar Atividade no Projeto</h3>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-          <input id="tarefa-titulo" type="text" required placeholder="Título da tarefa" class="solar-input sm:col-span-2 px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40" />
+          <input id="tarefa-titulo" type="text" required placeholder="Título da atividade" class="solar-input sm:col-span-2 px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40" />
           <input id="tarefa-inicio" type="date" title="Data de início" class="solar-input px-3 py-1.5 rounded-md text-xs" />
           <input id="tarefa-gasto" type="number" step="0.5" min="0" value="1" placeholder="Horas gastas" title="Tempo gasto (h)" class="solar-input px-3 py-1.5 rounded-md text-xs" />
         </div>
         <div class="flex gap-2">
-          <input id="tarefa-desc" type="text" placeholder="Descrição da tarefa (opcional)" class="solar-input flex-1 px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40" />
-          <button type="submit" class="btn-solar px-4 py-1.5 rounded-md text-xs font-bold uppercase cursor-pointer">Adicionar Tarefa</button>
+          <input id="tarefa-desc" type="text" placeholder="Descrição da atividade (opcional)" class="solar-input flex-1 px-3 py-1.5 rounded-md text-xs placeholder-[#ebd6bf]/40" />
+          <button type="submit" class="btn-solar px-4 py-1.5 rounded-md text-xs font-bold uppercase cursor-pointer">Adicionar</button>
         </div>
       </form>
 
-      <!-- Lista de Tarefas -->
-      <div class="space-y-2">
-        <h3 class="text-xs font-mono uppercase tracking-wider text-[#ebd6bf]/70">Tarefas Registradas</h3>
-        <div id="modal-lista-tarefas" class="space-y-2"></div>
+      <!-- Grid Box de Atividades -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-[#ebd6bf]/70">Atividades do Projeto</h3>
+          <span id="modal-contador-tarefas" class="text-[11px] font-mono text-[#d64a2b]"></span>
+        </div>
+        <div id="modal-lista-tarefas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
     </div>
   </div>
@@ -231,118 +267,131 @@
       return p.tarefas_total ? Math.round((p.tarefas_concluidas / p.tarefas_total) * 100) : 0;
     }
 
+    function criarCardPasta(p, idx, papel) {
+      const pct = pctProjeto(p);
+      const imgSrc = p.imagem_url || fallbackSvg;
+      const ehCentro = papel === 'center';
+
+      const folderEl = document.createElement('article');
+      folderEl.id = `pasta-slot-${papel}`;
+      folderEl.onclick = () => {
+        if (ehCentro) {
+          abrirModalPasta(p);
+        } else {
+          indiceAtivo = idx;
+          renderCarrossel();
+        }
+      };
+
+      const tamanhoClasses = ehCentro
+        ? 'w-[78vw] sm:w-[400px] md:w-[450px] folder-slot-center'
+        : 'hidden lg:flex lg:w-[270px] xl:w-[300px] folder-slot-side -mx-3';
+
+      folderEl.className = `shrink-0 flex flex-col cursor-pointer transition-all duration-300 select-none ${tamanhoClasses}`;
+
+      folderEl.innerHTML = `
+        <!-- Aba Superior da Pasta -->
+        <div class="flex items-end">
+          <div class="folder-tab bg-[#261311] border-t-2 border-l-2 border-[#d64a2b] px-4 pr-10 py-2 max-w-[88%]">
+            <span class="block text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">${p.importancia} • PRAZO ${p.prazo}</span>
+            <h2 class="font-bold ${ehCentro ? 'text-sm sm:text-base' : 'text-xs'} text-[#ebd6bf] truncate">${p.nome}</h2>
+          </div>
+        </div>
+
+        <!-- Corpo da Pasta -->
+        <div class="flex-1 bg-gradient-to-b from-[#221110] to-[#140909] border-2 border-[#d64a2b] rounded-b-2xl rounded-tr-2xl ${ehCentro ? 'p-4 sm:p-5 space-y-4' : 'p-3.5 space-y-3'} flex flex-col justify-between shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
+          <div class="relative rounded-xl overflow-hidden border-2 border-[#ebd6bf]/30 shadow-[0_8px_22px_rgba(0,0,0,0.75)] ${ehCentro ? 'h-48 sm:h-56' : 'h-36'} bg-[#0c0505]">
+            <img src="${imgSrc}" onerror="this.src='${fallbackSvg}'" alt="${p.nome}" class="w-full h-full object-cover" />
+            <div class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#0c0505]/90 border border-[#d64a2b] font-mono text-xs font-bold text-[#d64a2b]">
+              ${pct}%
+            </div>
+            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0c0505] via-[#0c0505]/80 to-transparent p-2.5">
+              <p class="text-xs text-[#ebd6bf]/90 line-clamp-2">${p.descricao || 'Diretiva operacional registrada na matriz Solaris.'}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="grid grid-cols-3 gap-1.5 text-xs font-mono bg-[#0c0505]/90 p-2 rounded-lg border border-[#ebd6bf]/10">
+              <div>
+                <span class="text-[#ebd6bf]/50 block text-[9px]">INÍCIO</span>
+                <strong class="text-[11px]">${p.data_inicio ? String(p.data_inicio).slice(0, 10) : '—'}</strong>
+              </div>
+              <div>
+                <span class="text-[#ebd6bf]/50 block text-[9px]">DISPOSTO</span>
+                <strong class="text-[11px] text-[#d64a2b]">${Number(p.tempo_disposto_horas || 0).toFixed(1)}h</strong>
+              </div>
+              <div>
+                <span class="text-[#ebd6bf]/50 block text-[9px]">TAREFAS</span>
+                <strong class="text-[11px]">${p.tarefas_concluidas}/${p.tarefas_total}</strong>
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-[#0c0505] overflow-hidden border border-[#ebd6bf]/10">
+              <div class="h-full bg-[#d64a2b] transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return folderEl;
+    }
+
     function renderCarrossel() {
-      const track = document.getElementById('carrossel-pastas');
+      const stage = document.getElementById('carrossel-pastas');
       const dots = document.getElementById('indicadores-carrossel');
-      track.innerHTML = '';
+      stage.innerHTML = '';
       dots.innerHTML = '';
 
       if (projetos.length === 0) {
-        track.innerHTML = '<div class="w-full text-center py-16 text-xs font-mono text-[#ebd6bf]/65">Nenhuma pasta de projeto encontrada.</div>';
+        stage.innerHTML = '<div class="w-full text-center py-16 text-xs font-mono text-[#ebd6bf]/65">Nenhuma pasta de projeto encontrada.</div>';
         return;
       }
 
-      indiceAtivo = Math.max(0, Math.min(indiceAtivo, projetos.length - 1));
+      indiceAtivo = ((indiceAtivo % projetos.length) + projetos.length) % projetos.length;
 
-      projetos.forEach((p, idx) => {
-        const pct = pctProjeto(p);
+      if (projetos.length === 1) {
+        stage.appendChild(criarCardPasta(projetos[0], 0, 'center'));
+      } else if (projetos.length === 2) {
+        const outroIdx = (indiceAtivo + 1) % 2;
+        stage.appendChild(criarCardPasta(projetos[indiceAtivo], indiceAtivo, 'center'));
+        stage.appendChild(criarCardPasta(projetos[outroIdx], outroIdx, 'right'));
+      } else {
+        const prevIdx = (indiceAtivo - 1 + projetos.length) % projetos.length;
+        const nextIdx = (indiceAtivo + 1) % projetos.length;
+        stage.appendChild(criarCardPasta(projetos[prevIdx], prevIdx, 'left'));
+        stage.appendChild(criarCardPasta(projetos[indiceAtivo], indiceAtivo, 'center'));
+        stage.appendChild(criarCardPasta(projetos[nextIdx], nextIdx, 'right'));
+      }
+
+      projetos.forEach((_, idx) => {
         const ativa = idx === indiceAtivo;
-        const imgSrc = p.imagem_url || fallbackSvg;
-
-        const folderEl = document.createElement('article');
-        folderEl.id = `pasta-card-${idx}`;
-        folderEl.onclick = () => {
-          indiceAtivo = idx;
-          atualizarDestaqueCarrossel();
-          abrirModalPasta(p);
-        };
-        folderEl.className = `snap-center shrink-0 w-[86vw] sm:w-[460px] md:w-[520px] flex flex-col cursor-pointer transition-all duration-300 ${ativa ? 'folder-card-active' : 'opacity-85 hover:opacity-100'}`;
-
-        folderEl.innerHTML = `
-          <!-- Aba Superior da Pasta com o Nome do Projeto -->
-          <div class="flex items-end">
-            <div class="folder-tab bg-[#261311] border-t-2 border-l-2 border-[#d64a2b] px-5 pr-12 py-2.5 max-w-[85%]">
-              <span class="block text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">${p.importancia} • PRAZO ${p.prazo}</span>
-              <h2 class="font-bold text-sm sm:text-base text-[#ebd6bf] truncate">${p.nome}</h2>
-            </div>
-          </div>
-
-          <!-- Corpo da Pasta com a Imagem Colada Sobreposta -->
-          <div class="flex-1 bg-gradient-to-b from-[#221110] to-[#140909] border-2 border-[#d64a2b] rounded-b-2xl rounded-tr-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
-            <!-- Imagem colada na frente da pasta (efeito adesivo/polaroid) -->
-            <div class="relative rounded-xl overflow-hidden border-2 border-[#ebd6bf]/30 shadow-[0_8px_22px_rgba(0,0,0,0.75)] h-52 sm:h-60 bg-[#0c0505] -rotate-[0.6deg]">
-              <img src="${imgSrc}" onerror="this.src='${fallbackSvg}'" alt="${p.nome}" class="w-full h-full object-cover" />
-              <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#0c0505]/90 border border-[#d64a2b] font-mono text-xs font-bold text-[#d64a2b]">
-                ${pct}%
-              </div>
-              <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0c0505] via-[#0c0505]/80 to-transparent p-3">
-                <p class="text-xs text-[#ebd6bf]/90 line-clamp-2">${p.descricao || 'Diretiva operacional registrada na matriz Solaris.'}</p>
-              </div>
-            </div>
-
-            <!-- Rodapé Técnico da Pasta -->
-            <div class="space-y-2.5">
-              <div class="grid grid-cols-3 gap-2 text-xs font-mono bg-[#0c0505]/90 p-2.5 rounded-lg border border-[#ebd6bf]/10">
-                <div>
-                  <span class="text-[#ebd6bf]/50 block text-[10px]">INÍCIO</span>
-                  <strong>${p.data_inicio ? String(p.data_inicio).slice(0, 10) : '—'}</strong>
-                </div>
-                <div>
-                  <span class="text-[#ebd6bf]/50 block text-[10px]">DISPOSTO</span>
-                  <strong class="text-[#d64a2b]">${Number(p.tempo_disposto_horas || 0).toFixed(1)}h</strong>
-                </div>
-                <div>
-                  <span class="text-[#ebd6bf]/50 block text-[10px]">TAREFAS</span>
-                  <strong>${p.tarefas_concluidas}/${p.tarefas_total}</strong>
-                </div>
-              </div>
-
-              <div class="w-full h-2.5 rounded-full bg-[#0c0505] overflow-hidden border border-[#ebd6bf]/10">
-                <div class="h-full bg-[#d64a2b] transition-all duration-500" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        track.appendChild(folderEl);
-
         const dot = document.createElement('button');
         dot.type = 'button';
-        dot.className = `h-2 rounded-full transition-all cursor-pointer ${ativa ? 'w-7 bg-[#d64a2b]' : 'w-2 bg-[#ebd6bf]/30'}`;
+        dot.className = `h-2 rounded-full transition-all cursor-pointer ${ativa ? 'w-7 bg-[#d64a2b]' : 'w-2 bg-[#ebd6bf]/30 hover:bg-[#ebd6bf]/60'}`;
         dot.onclick = () => {
           indiceAtivo = idx;
-          atualizarDestaqueCarrossel(true);
+          renderCarrossel();
         };
         dots.appendChild(dot);
-      });
-    }
-
-    function atualizarDestaqueCarrossel(scrollToActive = false) {
-      projetos.forEach((_, idx) => {
-        const card = document.getElementById(`pasta-card-${idx}`);
-        if (!card) return;
-        if (idx === indiceAtivo) {
-          card.classList.add('folder-card-active');
-          card.classList.remove('opacity-85');
-          if (scrollToActive) {
-            card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          }
-        } else {
-          card.classList.remove('folder-card-active');
-          card.classList.add('opacity-85');
-        }
-      });
-      const dots = document.getElementById('indicadores-carrossel').children;
-      Array.from(dots).forEach((d, idx) => {
-        d.className = `h-2 rounded-full transition-all cursor-pointer ${idx === indiceAtivo ? 'w-7 bg-[#d64a2b]' : 'w-2 bg-[#ebd6bf]/30'}`;
       });
     }
 
     function moverCarrossel(delta) {
       if (projetos.length === 0) return;
       indiceAtivo = (indiceAtivo + delta + projetos.length) % projetos.length;
-      atualizarDestaqueCarrossel(true);
+      renderCarrossel();
     }
+
+    document.addEventListener('keydown', (e) => {
+      const modalAberto = !document.getElementById('modal-pasta').classList.contains('hidden');
+      if (modalAberto) {
+        if (e.key === 'Escape') fecharModalPasta();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'ArrowLeft') moverCarrossel(-1);
+      if (e.key === 'ArrowRight') moverCarrossel(1);
+    });
 
     function abrirModalPasta(proj) {
       projetoModalAtual = proj;
@@ -364,28 +413,44 @@
       const modal = document.getElementById('modal-pasta');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      projetoModalAtual = null;
     }
 
     function renderTarefasModal(tarefas) {
       const lista = document.getElementById('modal-lista-tarefas');
+      const contador = document.getElementById('modal-contador-tarefas');
       lista.innerHTML = '';
+
+      const concluidas = (tarefas || []).filter((t) => t.concluida).length;
+      contador.textContent = tarefas && tarefas.length ? `${concluidas}/${tarefas.length} concluídas` : '0 atividades';
+
       if (!tarefas || tarefas.length === 0) {
-        lista.innerHTML = '<p class="text-xs font-mono text-[#ebd6bf]/55">Nenhuma tarefa detalhada nesta pasta ainda.</p>';
+        lista.innerHTML = '<div class="col-span-full p-6 rounded-xl bg-[#0c0505] border border-dashed border-[#ebd6bf]/20 text-center text-xs font-mono text-[#ebd6bf]/55">Nenhuma atividade detalhada nesta pasta ainda.</div>';
         return;
       }
+
       tarefas.forEach((t) => {
         const inicio = t.data_inicio ? String(t.data_inicio).slice(0, 10) : '—';
         const gasto = Number(t.tempo_gasto_horas || 0).toFixed(1);
         lista.innerHTML += `
-          <div class="p-3 rounded-lg bg-[#0c0505] border border-[#ebd6bf]/15 flex items-center justify-between gap-3 text-xs">
-            <div class="space-y-0.5">
-              <p class="font-bold ${t.concluida ? 'line-through text-[#ebd6bf]/50' : 'text-[#ebd6bf]'}">${t.titulo}</p>
-              ${t.descricao ? `<p class="text-[11px] text-[#ebd6bf]/65">${t.descricao}</p>` : ''}
-              <p class="text-[10px] font-mono text-[#d64a2b]">Início: ${inicio} • Tempo gasto: ${gasto}h</p>
+          <div class="p-3.5 rounded-xl bg-[#0c0505] border ${t.concluida ? 'border-emerald-500/35 opacity-80' : 'border-[#ebd6bf]/15 hover:border-[#d64a2b]/60'} flex flex-col justify-between gap-3 text-xs transition-colors">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <p class="font-bold leading-snug ${t.concluida ? 'line-through text-[#ebd6bf]/50' : 'text-[#ebd6bf]'}">${t.titulo}</p>
+                <span class="shrink-0 w-2 h-2 mt-1 rounded-full ${t.concluida ? 'bg-emerald-400' : 'bg-[#d64a2b]'}"></span>
+              </div>
+              ${t.descricao ? `<p class="text-[11px] text-[#ebd6bf]/65 line-clamp-3">${t.descricao}</p>` : ''}
             </div>
-            <button type="button" onclick="alternarTarefa(${t.id})" class="px-2.5 py-1 rounded font-mono text-[11px] border cursor-pointer ${t.concluida ? 'border-emerald-500/50 text-emerald-300' : 'border-[#d64a2b] text-[#ebd6bf]'}">
-              ${t.concluida ? 'Concluída' : 'Concluir'}
-            </button>
+
+            <div class="pt-2.5 border-t border-[#ebd6bf]/10 flex items-center justify-between gap-2">
+              <div class="text-[10px] font-mono text-[#d64a2b] leading-tight">
+                <span class="block text-[#ebd6bf]/50">INÍCIO: ${inicio}</span>
+                <span>GASTO: ${gasto}h</span>
+              </div>
+              <button type="button" onclick="alternarTarefa(${t.id})" class="px-2.5 py-1 rounded-md font-mono text-[11px] border cursor-pointer transition-colors ${t.concluida ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-[#d64a2b] hover:bg-[#d64a2b] text-[#ebd6bf] hover:text-white'}">
+                ${t.concluida ? 'Concluída' : 'Concluir'}
+              </button>
+            </div>
           </div>
         `;
       });
@@ -429,9 +494,8 @@
       if (resp.ok) {
         event.target.reset();
         document.getElementById('form-novo-projeto').classList.add('hidden');
+        indiceAtivo = Math.max(0, projetos.length);
         await carregarProjetos();
-        indiceAtivo = Math.max(0, projetos.length - 1);
-        atualizarDestaqueCarrossel(true);
       }
     }
 
