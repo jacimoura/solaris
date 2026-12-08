@@ -6,6 +6,11 @@
   <title>Solaris — Telemetria de Ciclos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .telemetry-ring {
+      transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
   <script>
     if (!localStorage.getItem('solaris_usuario')) {
       window.location.href = 'login.html';
@@ -26,9 +31,13 @@
     </a>
     <div class="flex items-center gap-3">
       <span class="hidden sm:inline text-xs font-mono text-[#d64a2b]">TELEMETRIA DE HORAS</span>
-      <a href="login.html" onclick="localStorage.removeItem('solaris_usuario')" class="text-[11px] font-mono text-[#d64a2b] hover:underline">
-        ENCERRAR &rarr;
-      </a>
+      <button type="button" onclick="sairConta()" title="Encerrar Sessão" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0c0505] border border-[#d64a2b]/60 hover:border-[#d64a2b] hover:bg-[#d64a2b] text-[#d64a2b] hover:text-white transition-colors cursor-pointer text-[11px] font-mono font-bold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v10" />
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+        </svg>
+        <span class="hidden sm:inline">ENCERRAR</span>
+      </button>
     </div>
   </header>
 
@@ -47,9 +56,12 @@
 
       <section id="cards-tempo" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></section>
 
-      <section class="solar-card rounded-xl p-6 space-y-4">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Distribuição de Cargas por Setor</h2>
-        <div id="barras-tempo" class="space-y-4"></div>
+      <section class="solar-card rounded-xl p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#d64a2b]">Distribuição Orbital de Cargas por Setor</h2>
+          <span id="total-ciclo-label" class="text-xs font-mono text-[#ebd6bf]/70">Total: 0.0h</span>
+        </div>
+        <div id="circulos-tempo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"></div>
       </section>
     </main>
 
@@ -102,7 +114,14 @@
 
   <script>
     const usuarioSessao = JSON.parse(localStorage.getItem('solaris_usuario') || 'null');
-    const classesCor = ['bar-proj-a', 'bar-proj-b', 'bar-reuniao', 'bar-estudos', 'bar-descanso'];
+    const coresCirculo = ['#d64a2b', '#ebd6bf', '#e07a5f', '#f4a261', '#9e2a2b'];
+    const RAIO_CIRCULO = 46;
+    const PERIMETRO_CIRCULO = 2 * Math.PI * RAIO_CIRCULO;
+
+    function sairConta() {
+      localStorage.removeItem('solaris_usuario');
+      window.location.href = 'login.html';
+    }
 
     function apiHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -124,38 +143,70 @@
       const itens = data.itens || [];
       const total = itens.reduce((acc, item) => acc + Number(item.horas || 0), 0);
 
-      document.getElementById(periodo === 'semana' ? 'btn-semana' : 'btn-hoje').textContent =
-        `${periodo === 'semana' ? 'Semana' : 'Hoje'} (${total.toFixed(1)}h)`;
+      document.getElementById('btn-semana').textContent = periodo === 'semana' ? `Semana (${total.toFixed(1)}h)` : 'Semana';
+      document.getElementById('btn-hoje').textContent = periodo === 'hoje' ? `Hoje (${total.toFixed(1)}h)` : 'Hoje';
+      document.getElementById('total-ciclo-label').textContent = `Total: ${total.toFixed(1)}h`;
 
       const cardsEl = document.getElementById('cards-tempo');
-      const barrasEl = document.getElementById('barras-tempo');
+      const circulosEl = document.getElementById('circulos-tempo');
       cardsEl.innerHTML = '';
-      barrasEl.innerHTML = '';
+      circulosEl.innerHTML = '';
+
+      if (itens.length === 0) {
+        circulosEl.innerHTML = '<div class="col-span-full py-8 text-center text-xs font-mono text-[#ebd6bf]/55">Nenhum ciclo de tempo registrado neste período.</div>';
+        return;
+      }
 
       itens.forEach((item, idx) => {
         const horas = Number(item.horas || 0);
-        const pct = total > 0 ? Math.round((horas / total) * 100) : 0;
-        const cor = classesCor[idx % classesCor.length];
+        const pct = total > 0 ? Math.min(100, Math.round((horas / total) * 100)) : 0;
+        const cor = coresCirculo[idx % coresCirculo.length];
+        const offsetFinal = PERIMETRO_CIRCULO * (1 - pct / 100);
 
         cardsEl.innerHTML += `
           <div class="solar-card rounded-xl p-4">
             <p class="text-[11px] font-mono text-[#ebd6bf]/65 uppercase">${item.categoria}</p>
             <p class="text-xl font-bold font-mono mt-1 text-[#ebd6bf]">${horas.toFixed(1)}h</p>
-            <p class="text-[11px] font-mono text-[#d64a2b] mt-0.5">${pct}% da quota</p>
+            <p class="text-[11px] font-mono mt-0.5" style="color: ${cor}">${pct}% da quota</p>
           </div>
         `;
 
-        barrasEl.innerHTML += `
-          <div>
-            <div class="flex justify-between text-xs font-mono mb-1">
-              <span>${item.categoria}</span>
-              <span>${horas.toFixed(1)}h (${pct}%)</span>
+        circulosEl.innerHTML += `
+          <div class="bg-[#0c0505]/85 border border-[#ebd6bf]/15 hover:border-[#d64a2b]/60 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-colors">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-label="${item.categoria}: ${pct}%">
+                <circle cx="60" cy="60" r="${RAIO_CIRCULO}" stroke="#2d1a17" stroke-width="11" fill="none" />
+                <circle
+                  class="telemetry-ring"
+                  data-target-offset="${offsetFinal}"
+                  cx="60"
+                  cy="60"
+                  r="${RAIO_CIRCULO}"
+                  stroke="${cor}"
+                  stroke-width="11"
+                  stroke-linecap="round"
+                  stroke-dasharray="${PERIMETRO_CIRCULO}"
+                  stroke-dashoffset="${PERIMETRO_CIRCULO}"
+                  fill="none"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-lg font-bold font-mono" style="color: ${cor}">${pct}%</span>
+                <span class="text-[10px] font-mono text-[#ebd6bf]/65">${horas.toFixed(1)}h</span>
+              </div>
             </div>
-            <div class="w-full h-3 rounded-full bg-[#0c0505] overflow-hidden border border-[#ebd6bf]/10">
-              <div class="h-full rounded-full ${cor} transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
+            <p class="mt-3 text-xs font-bold text-[#ebd6bf] line-clamp-1" title="${item.categoria}">${item.categoria}</p>
           </div>
         `;
+      });
+
+      // Anima os anéis de 0 até o percentual atual
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.querySelectorAll('.telemetry-ring').forEach((circle) => {
+            circle.style.strokeDashoffset = circle.dataset.targetOffset;
+          });
+        });
       });
     }
 
