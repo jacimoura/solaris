@@ -101,38 +101,40 @@
       <span>Solaris</span>
     </a>
 
-    <div class="flex items-center gap-3 text-[#ebd6bf]/80">
+    <div class="flex items-center gap-3 text-[#ebd6bf]/80 relative">
       <span class="hidden sm:inline text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Núcleo Ativo</span>
 
-      <button type="button" onclick="alternarBusca()" class="p-1.5 rounded-full hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors cursor-pointer" title="Varredura de Diretivas">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      </button>
+      <!-- Botão de Avisos / Notificações -->
+      <div class="relative" id="container-avisos">
+        <button type="button" onclick="alternarPainelAvisos()" class="p-2 rounded-full hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors cursor-pointer relative" title="Central de Avisos">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+          </svg>
+          <span id="badge-avisos" class="hidden w-2.5 h-2.5 rounded-full bg-[#d64a2b] ring-2 ring-[#170c0c] absolute top-1.5 right-1.5 animate-pulse"></span>
+        </button>
 
-      <button type="button" onclick="carregarDados()" class="p-1.5 rounded-full hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors cursor-pointer relative" title="Sincronizar Telemetria">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
-        </svg>
-        <span class="w-2 h-2 rounded-full bg-[#d64a2b] absolute top-1.5 right-1.5"></span>
-      </button>
+        <!-- Dropdown de Avisos -->
+        <div id="painel-avisos" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#170c0c] border-2 border-[#d64a2b] rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.85)] z-50 overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#0c0505] border-b border-[#d64a2b]/30 flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[#d64a2b] font-bold">Avisos do Sistema</span>
+            <button type="button" onclick="carregarDados()" class="text-[10px] font-mono text-[#ebd6bf]/65 hover:text-[#d64a2b] cursor-pointer">Atualizar</button>
+          </div>
+          <div id="lista-avisos" class="max-h-72 overflow-y-auto divide-y divide-[#ebd6bf]/10 text-xs">
+            <div class="p-4 text-center font-mono text-[#ebd6bf]/50">Verificando telemetria...</div>
+          </div>
+        </div>
+      </div>
 
-      <button type="button" onclick="editarUsuario()" class="w-8 h-8 rounded-full border border-[#ebd6bf]/30 bg-[#0c0505] flex items-center justify-center hover:border-[#d64a2b] transition-colors cursor-pointer" title="Atualizar Identificação do Operador">
-        <svg class="w-4 h-4 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      <!-- Botão Encerrar com símbolo IEC Power (circuito eletrônico) -->
+      <button type="button" onclick="sairConta()" title="Encerrar Sessão" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0c0505] border border-[#d64a2b]/60 hover:border-[#d64a2b] hover:bg-[#d64a2b] text-[#d64a2b] hover:text-white transition-colors cursor-pointer text-[11px] font-mono font-bold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v10" />
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
         </svg>
+        <span class="hidden sm:inline">ENCERRAR</span>
       </button>
-
-      <a href="login.html" onclick="sairConta()" class="text-[11px] font-mono text-[#d64a2b] hover:underline">
-        ENCERRAR &rarr;
-      </a>
     </div>
   </header>
-
-  <!-- Barra de Varredura -->
-  <div id="barra-busca" class="hidden bg-[#170c0c] border-b border-[#d64a2b]/30 px-4 py-2">
-    <input id="input-busca" type="text" oninput="filtrarVisualizacao(this.value)" placeholder="Filtrar diretivas orbitais nos anéis..." class="solar-input w-full max-w-md rounded-md px-3 py-1.5 text-xs placeholder-[#ebd6bf]/40" />
-  </div>
 
   <!-- Corpo Principal -->
   <div class="flex-1 flex flex-col relative">
@@ -160,9 +162,7 @@
             class="ring-progress" />
         </svg>
 
-        <!-- Marcadores ancorados na ponta de cada barra:
-             - Celulares (< sm): esferas circulares com tooltip ao passar o mouse
-             - Tablets e Desktops (>= sm): caixas completas tocando no anel pelo canto do quadrante -->
+        <!-- Marcadores ancorados na ponta de cada barra -->
         <a id="label-ring-1"
           href="projetos.html"
           data-quadrant="q1"
@@ -170,7 +170,6 @@
           class="ring-node group flex flex-col items-center justify-center sm:items-start sm:justify-start absolute bg-[#170c0c]/95 border-2 border-[#d64a2b] w-10 h-10 rounded-full p-0 sm:w-auto sm:h-auto sm:rounded-lg sm:border sm:px-2.5 sm:py-1 text-center sm:text-left text-[11px] z-30 shadow-[0_0_18px_rgba(214,74,43,0.5)] sm:max-w-[180px] md:max-w-[210px]">
           <span id="pct-1" class="font-mono text-[#d64a2b] font-bold text-[10px] sm:text-[11px] leading-none">0%</span>
           <span id="nome-1" class="hidden sm:block truncate max-w-[160px] md:max-w-[185px] text-[#ebd6bf] mt-0.5">—</span>
-          <!-- Tooltip para celulares -->
           <span id="tooltip-1" class="sm:hidden pointer-events-none opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#0c0505] border border-[#d64a2b] text-[#ebd6bf] px-2 py-0.5 rounded text-[10px] font-mono shadow-lg z-50">
             —
           </span>
@@ -183,7 +182,6 @@
           class="ring-node group flex flex-col items-center justify-center sm:items-start sm:justify-start absolute bg-[#170c0c]/95 border-2 border-[#ebd6bf]/85 w-10 h-10 rounded-full p-0 sm:w-auto sm:h-auto sm:rounded-lg sm:border sm:px-2.5 sm:py-1 text-center sm:text-left text-[11px] z-30 shadow-[0_0_18px_rgba(235,214,191,0.35)] sm:max-w-[180px] md:max-w-[210px]">
           <span id="pct-2" class="font-mono text-[#ebd6bf] font-bold text-[10px] sm:text-[11px] leading-none">0%</span>
           <span id="nome-2" class="hidden sm:block truncate max-w-[160px] md:max-w-[185px] text-[#ebd6bf] mt-0.5">—</span>
-          <!-- Tooltip para celulares -->
           <span id="tooltip-2" class="sm:hidden pointer-events-none opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#0c0505] border border-[#ebd6bf] text-[#ebd6bf] px-2 py-0.5 rounded text-[10px] font-mono shadow-lg z-50">
             —
           </span>
@@ -196,7 +194,6 @@
           class="ring-node group flex flex-col items-center justify-center sm:items-start sm:justify-start absolute bg-[#170c0c]/95 border-2 border-[#e07a5f] w-10 h-10 rounded-full p-0 sm:w-auto sm:h-auto sm:rounded-lg sm:border sm:px-2.5 sm:py-1 text-center sm:text-left text-[11px] z-30 shadow-[0_0_18px_rgba(224,122,95,0.45)] sm:max-w-[180px] md:max-w-[210px]">
           <span id="pct-3" class="font-mono text-[#e07a5f] font-bold text-[10px] sm:text-[11px] leading-none">0%</span>
           <span id="nome-3" class="hidden sm:block truncate max-w-[160px] md:max-w-[185px] text-[#ebd6bf] mt-0.5">—</span>
-          <!-- Tooltip para celulares -->
           <span id="tooltip-3" class="sm:hidden pointer-events-none opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#0c0505] border border-[#e07a5f] text-[#ebd6bf] px-2 py-0.5 rounded text-[10px] font-mono shadow-lg z-50">
             —
           </span>
@@ -215,7 +212,7 @@
           </label>
           <input id="upload-foto" type="file" accept="image/*" onchange="trocarFoto(event)" class="hidden" />
 
-          <button type="button" onclick="editarUsuario()" id="nome-usuario-centro" class="mt-2.5 sm:mt-3 text-xs sm:text-base font-bold text-[#ebd6bf] hover:text-[#d64a2b] transition-colors cursor-pointer line-clamp-1">
+          <button type="button" onclick="editarUsuario()" id="nome-usuario-centro" class="mt-2.5 sm:mt-3 text-xs sm:text-base font-bold text-[#ebd6bf] hover:text-[#d64a2b] transition-colors cursor-pointer line-clamp-1" title="Clique para alterar nome do operador">
             —
           </button>
           <span class="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[#d64a2b]">Operador</span>
@@ -302,10 +299,10 @@
 
     function obterQuadrante(graus) {
       const g = ((graus % 360) + 360) % 360;
-      if (g < 90) return 'q1';   // 0° a 90° -> canto esquerdo inferior toca no anel
-      if (g < 180) return 'q2';  // 90° a 180° -> canto esquerdo superior toca no anel
-      if (g < 270) return 'q3';  // 180° a 270° -> canto direito superior toca no anel
-      return 'q4';               // 270° a 360° -> canto direito inferior toca no anel
+      if (g < 90) return 'q1';
+      if (g < 180) return 'q2';
+      if (g < 270) return 'q3';
+      return 'q4';
     }
 
     function posicionarNoAnel(elId, raio, pct) {
@@ -348,7 +345,6 @@
       document.getElementById('pct-2').textContent = `${pct2}%`;
       document.getElementById('pct-3').textContent = `${pct3}%`;
 
-      // Esconde as caixas/esferas e reseta os anéis para 0 antes de animar
       if (timerRevelarNos) clearTimeout(timerRevelarNos);
       [1, 2, 3].forEach((n) => {
         document.getElementById(`label-ring-${n}`).classList.remove('node-visible');
@@ -366,12 +362,10 @@
       r2El.style.strokeDashoffset = comprimentos.r2;
       r3El.style.strokeDashoffset = comprimentos.r3;
 
-      // Posiciona previamente nos pontos finais correspondentes ao percentual
       posicionarNoAnel('label-ring-1', raios.r1, pct1);
       posicionarNoAnel('label-ring-2', raios.r2, pct2);
       posicionarNoAnel('label-ring-3', raios.r3, pct3);
 
-      // Força reflow e dispara a animação de 0 até o percentual atual
       void r1El.getBoundingClientRect();
 
       requestAnimationFrame(() => {
@@ -383,7 +377,6 @@
         r2El.style.strokeDashoffset = comprimentos.r2 * (1 - pct2 / 100);
         r3El.style.strokeDashoffset = comprimentos.r3 * (1 - pct3 / 100);
 
-        // Após os anéis percorrerem até o percentual, revela as caixas/esferas suavemente
         timerRevelarNos = setTimeout(() => {
           [1, 2, 3].forEach((n, idx) => {
             setTimeout(() => {
@@ -406,12 +399,114 @@
       }
     }
 
+    function gerarAvisos(slotsAgenda, projetos) {
+      const avisos = [];
+      const agora = new Date();
+      const mapaDias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const diaHoje = mapaDias[agora.getDay()];
+      const minutosAgora = agora.getHours() * 60 + agora.getMinutes();
+
+      // 1. Verifica compromissos do dia na agenda (reuniões e tarefas próximas)
+      (slotsAgenda || []).forEach((slot) => {
+        if (slot.dia !== diaHoje || slot.tipo === 'repouso' || slot.tipo === 'descanso') return;
+        const [hh, mm] = String(slot.hora || '00:00').split(':').map(Number);
+        const minutosSlot = hh * 60 + (mm || 0);
+        const diff = minutosSlot - minutosAgora;
+        const nomeSlot = slot.titulo || slot.projeto_nome || (slot.tipo === 'reuniao' ? 'Reunião' : 'Atividade');
+
+        if (diff >= 0 && diff <= 120) {
+          const tempoTexto = diff === 0
+            ? 'começa agora'
+            : diff < 60
+              ? `em ${diff} min`
+              : `em ${Math.floor(diff / 60)}h${diff % 60 ? ` ${diff % 60}m` : ''}`;
+
+          avisos.push({
+            urgente: diff <= 60,
+            titulo: `${slot.tipo === 'reuniao' ? 'Reunião' : 'Agenda'} ${tempoTexto}`,
+            detalhe: `${nomeSlot} às ${slot.hora}`,
+            link: 'calendario.html'
+          });
+        }
+      });
+
+      // 2. Verifica projetos próximos do prazo (formato DD/MM)
+      const hojeZero = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+      (projetos || []).forEach((p) => {
+        if (pctProjeto(p) >= 100 || !p.prazo) return;
+        const match = String(p.prazo).match(/(\d{1,2})\/(\d{1,2})/);
+        if (!match) return;
+        const dia = Number(match[1]);
+        const mes = Number(match[2]) - 1;
+        const dataPrazo = new Date(agora.getFullYear(), mes, dia);
+        const diffDias = Math.round((dataPrazo - hojeZero) / (1000 * 60 * 60 * 24));
+
+        if (diffDias < 0) {
+          avisos.push({
+            urgente: true,
+            titulo: 'Projeto com prazo vencido',
+            detalhe: `${p.nome} venceu em ${p.prazo} (${pctProjeto(p)}%)`,
+            link: 'projetos.html'
+          });
+        } else if (diffDias <= 3) {
+          const quando = diffDias === 0 ? 'vence hoje' : diffDias === 1 ? 'vence amanhã' : `vence em ${diffDias} dias`;
+          avisos.push({
+            urgente: diffDias <= 1,
+            titulo: `Projeto perto do prazo (${quando})`,
+            detalhe: `${p.nome} • Prazo ${p.prazo} (${pctProjeto(p)}%)`,
+            link: 'projetos.html'
+          });
+        }
+      });
+
+      renderPainelAvisos(avisos);
+    }
+
+    function renderPainelAvisos(avisos) {
+      const lista = document.getElementById('lista-avisos');
+      const badge = document.getElementById('badge-avisos');
+
+      if (!avisos || avisos.length === 0) {
+        badge.classList.add('hidden');
+        lista.innerHTML = '<div class="p-4 text-center font-mono text-[#ebd6bf]/55">Nenhum aviso pendente no momento.</div>';
+        return;
+      }
+
+      badge.classList.remove('hidden');
+      lista.innerHTML = avisos.map((a) => `
+        <a href="${a.link}" class="block px-4 py-3 hover:bg-[#0c0505] transition-colors">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full shrink-0 ${a.urgente ? 'bg-[#d64a2b]' : 'bg-[#e07a5f]'}"></span>
+            <p class="font-bold text-[#ebd6bf]">${a.titulo}</p>
+          </div>
+          <p class="mt-0.5 pl-4 text-[11px] font-mono text-[#ebd6bf]/70">${a.detalhe}</p>
+        </a>
+      `).join('');
+    }
+
+    function alternarPainelAvisos() {
+      document.getElementById('painel-avisos').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('container-avisos');
+      const painel = document.getElementById('painel-avisos');
+      if (container && painel && !container.contains(e.target)) {
+        painel.classList.add('hidden');
+      }
+    });
+
     async function carregarDados() {
       if (usuarioAtual?.nome) aplicarUsuario(usuarioAtual);
       const query = usuarioAtual?.id ? `?user_id=${usuarioAtual.id}` : '';
 
       try {
-        const ovResp = await fetch(`/api/overview${query}`, { headers: apiHeaders() });
+        const [ovResp, calResp, projResp] = await Promise.all([
+          fetch(`/api/overview${query}`, { headers: apiHeaders() }),
+          fetch(`/api/calendar${query}`, { headers: apiHeaders() }).catch(() => null),
+          fetch(`/api/stats/projects${query}`, { headers: apiHeaders() }).catch(() => null)
+        ]);
+
         const ov = await ovResp.json().catch(() => ({}));
 
         if (!ovResp.ok) {
@@ -427,6 +522,10 @@
         top3Projetos = ov.top3 || [];
         renderAneis();
         mostrarAviso(ov.message || '');
+
+        const slotsAgenda = calResp && calResp.ok ? await calResp.json().catch(() => []) : [];
+        const todosProjetos = projResp && projResp.ok ? await projResp.json().catch(() => []) : top3Projetos;
+        gerarAvisos(slotsAgenda, todosProjetos);
       } catch (err) {
         mostrarAviso(err?.message || '');
       }
@@ -477,24 +576,11 @@
 
     function sairConta() {
       localStorage.removeItem('solaris_usuario');
-    }
-
-    function filtrarVisualizacao(termo) {
-      const q = termo.trim().toLowerCase();
-      [1, 2, 3].forEach((num, idx) => {
-        const el = document.getElementById(`label-ring-${num}`);
-        const proj = top3Projetos[idx];
-        const match = !q || (proj && proj.nome.toLowerCase().includes(q));
-        el.classList.toggle('opacity-35', !match);
-      });
+      window.location.href = 'login.html';
     }
 
     function mostrarAviso(msg) {
       document.getElementById('feedback-bar').textContent = msg || '';
-    }
-
-    function alternarBusca() {
-      document.getElementById('barra-busca').classList.toggle('hidden');
     }
 
     carregarDados();
