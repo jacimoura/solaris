@@ -36,7 +36,7 @@
     <main class="flex-1 p-5 md:p-8 pr-28 sm:pr-36 max-w-7xl mx-auto w-full space-y-6">
       <header class="solar-card rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Agenda Individual</p>
+          <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Agenda Individual (Ciclo 24h)</p>
           <h1 class="text-2xl font-bold">Grade Semanal de Atividades</h1>
         </div>
         <div class="flex flex-wrap gap-2 text-xs font-mono">
@@ -55,12 +55,7 @@
           <option value="Sex">Sexta-feira</option>
         </select>
 
-        <select id="hora-select" class="solar-input px-3 py-2 rounded-md text-xs">
-          <option value="09:00">09:00</option>
-          <option value="11:00">11:00</option>
-          <option value="14:00">14:00</option>
-          <option value="16:00">16:00</option>
-        </select>
+        <select id="hora-select" class="solar-input px-3 py-2 rounded-md text-xs font-mono"></select>
 
         <select id="tipo-select" onchange="atualizarSelectProjetos()" class="solar-input px-3 py-2 rounded-md text-xs">
           <option value="tarefa">Tarefa de Projeto</option>
@@ -79,11 +74,11 @@
         </button>
       </form>
 
-      <section class="solar-card rounded-xl p-4 overflow-x-auto">
+      <section class="solar-card rounded-xl p-4 overflow-auto max-h-[68vh]">
         <table class="w-full min-w-[780px] text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-[#ebd6bf]/15 font-mono text-[#d64a2b]">
-              <th class="py-3 px-3 w-24">Ciclo</th>
+          <thead class="sticky top-0 z-20 bg-[#170c0c]">
+            <tr class="border-b border-[#ebd6bf]/20 font-mono text-[#d64a2b]">
+              <th class="py-3 px-3 w-24 sticky left-0 bg-[#170c0c] z-30">Ciclo (24h)</th>
               <th class="py-3 px-3">Seg</th>
               <th class="py-3 px-3">Ter</th>
               <th class="py-3 px-3">Qua</th>
@@ -146,7 +141,7 @@
   <script>
     const usuarioSessao = JSON.parse(localStorage.getItem('solaris_usuario') || 'null');
     const dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
-    const horarios = ['09:00', '11:00', '14:00', '16:00'];
+    const horarios = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
 
     const rotulos = {
       'tarefa': { nome: 'Tarefa', cls: 'badge-projeto-b' },
@@ -157,6 +152,13 @@
     };
 
     let slotsAgenda = [];
+
+    function popularSeletorHorarios() {
+      const selectHora = document.getElementById('hora-select');
+      selectHora.innerHTML = horarios
+        .map((h) => `<option value="${h}" ${h === '09:00' ? 'selected' : ''}>${h}</option>`)
+        .join('');
+    }
 
     function apiHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -175,15 +177,15 @@
 
       horarios.forEach((hora) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td class="py-3 px-3 font-mono font-bold text-[#ebd6bf]/80">${hora}</td>`;
+        tr.innerHTML = `<td class="py-2 px-3 font-mono font-bold text-[#ebd6bf]/80 sticky left-0 bg-[#170c0c] z-10">${hora}</td>`;
 
         dias.forEach((dia) => {
           const itens = slotsAgenda.filter((s) => s.dia === dia && s.hora === hora);
           const td = document.createElement('td');
-          td.className = 'py-2.5 px-2 align-top';
+          td.className = 'py-1.5 px-2 align-top';
 
           const wrapper = document.createElement('div');
-          wrapper.className = 'space-y-1.5 min-h-[72px] p-1.5 rounded-md bg-[#0c0505]/70 border border-[#ebd6bf]/10';
+          wrapper.className = 'space-y-1 min-h-[42px] p-1.5 rounded-md bg-[#0c0505]/70 border border-[#ebd6bf]/10';
 
           itens.forEach((slot) => {
             const info = rotulos[slot.tipo] || { nome: slot.tipo, cls: 'badge-reuniao' };
@@ -250,6 +252,8 @@
       }
     }
 
+    popularSeletorHorarios();
+    renderGrade();
     carregarCalendario();
   </script>
 </body>

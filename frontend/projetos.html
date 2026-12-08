@@ -108,9 +108,9 @@
   </header>
 
   <div class="flex-1 flex flex-col relative">
-    <main class="flex-1 p-4 md:p-6 pr-28 sm:pr-36 w-full flex flex-col justify-between space-y-4">
-      <!-- Cabeçalho Compacto -->
-      <header class="solar-card rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <main class="flex-1 p-4 md:p-6 w-full flex flex-col justify-between space-y-4">
+      <!-- Cabeçalho Compacto (sem margem esquerda no celular; margens esquerda e direita no desktop/tablet para liberar o menu flutuante) -->
+      <header class="solar-card rounded-xl px-5 py-3.5 ml-0 mr-24 sm:ml-6 md:ml-10 sm:mr-32 md:mr-36 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Arquivo de Diretivas</p>
           <h1 class="text-xl sm:text-2xl font-bold">Portfólio de Projetos</h1>
@@ -133,7 +133,7 @@
       </header>
 
       <!-- Formulário Expansível para Novo Projeto -->
-      <form id="form-novo-projeto" onsubmit="criarProjeto(event)" class="hidden solar-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-6 gap-3 border border-[#d64a2b]/60">
+      <form id="form-novo-projeto" onsubmit="criarProjeto(event)" class="hidden solar-card rounded-xl p-4 ml-0 mr-24 sm:ml-6 md:ml-10 sm:mr-32 md:mr-36 grid grid-cols-1 sm:grid-cols-6 gap-3 border border-[#d64a2b]/60">
         <input id="novo-proj-nome" type="text" required placeholder="Nome do projeto" class="solar-input sm:col-span-2 px-3 py-2 rounded-md text-xs placeholder-[#ebd6bf]/40" />
         <select id="novo-proj-imp" class="solar-input px-3 py-2 rounded-md text-xs">
           <option value="Hobby">Hobby (Nível 1)</option>
@@ -152,17 +152,17 @@
       </form>
 
       <!-- Carrossel em Palco com Pasta Central Maior e Laterais Translúcidas -->
-      <section class="flex-1 flex flex-col justify-center min-h-[450px]">
-        <div class="relative flex items-center justify-center gap-2 sm:gap-5 px-2 sm:px-6 py-4">
+      <section class="flex-1 flex flex-col justify-center min-h-[450px] ml-0 mr-24 sm:ml-6 md:ml-10 sm:mr-32 md:mr-36">
+        <div class="relative flex items-center justify-center gap-2 sm:gap-5 px-1 sm:px-4 py-4">
           <!-- Botão Seta Esquerda -->
           <button
             type="button"
             onclick="moverCarrossel(-1)"
             aria-label="Pasta Anterior"
-            class="z-30 shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
+            class="z-30 shrink-0 w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
             title="Pasta Anterior"
           >
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
@@ -177,10 +177,10 @@
             type="button"
             onclick="moverCarrossel(1)"
             aria-label="Próxima Pasta"
-            class="z-30 shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
+            class="z-30 shrink-0 w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-[#170c0c]/90 border-2 border-[#d64a2b]/70 hover:border-[#d64a2b] hover:bg-[#261311] hover:scale-105 text-[#ebd6bf] hover:text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,0,0,0.75)] transition-all cursor-pointer"
             title="Próxima Pasta"
           >
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
@@ -189,7 +189,7 @@
         <div id="indicadores-carrossel" class="flex justify-center items-center gap-2 mt-3"></div>
       </section>
 
-      <p id="feedback-projetos" class="text-xs font-mono text-[#ebd6bf]/70 text-center min-h-[16px]"></p>
+      <p id="feedback-projetos" class="text-xs font-mono text-[#ebd6bf]/70 text-center min-h-[16px] ml-0 mr-24 sm:ml-6 md:ml-10 sm:mr-32 md:mr-36"></p>
     </main>
 
     <!-- Menu Flutuante Lateral Direito Unificado -->
@@ -332,8 +332,8 @@
       };
 
       const tamanhoClasses = ehCentro
-        ? 'w-[78vw] sm:w-[400px] md:w-[450px] folder-slot-center'
-        : 'hidden lg:flex lg:w-[270px] xl:w-[300px] folder-slot-side -mx-3';
+        ? 'w-[58vw] sm:w-[370px] md:w-[430px] folder-slot-center'
+        : 'hidden lg:flex lg:w-[250px] xl:w-[290px] folder-slot-side -mx-3';
 
       folderEl.className = `shrink-0 flex flex-col cursor-pointer transition-all duration-300 select-none ${tamanhoClasses}`;
 
