@@ -6,6 +6,16 @@
   <title>Solaris — Terminal Orbital</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .ring-node {
+      transform: translate(-50%, -50%);
+      transition: left 0.5s ease, top 0.5s ease, opacity 0.3s ease, transform 0.25s ease;
+    }
+    .ring-node:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 40;
+    }
+  </style>
   <script>
     if (!localStorage.getItem('solaris_usuario')) {
       window.location.href = 'login.html';
@@ -86,30 +96,33 @@
             class="transition-all duration-500" />
         </svg>
 
-        <!-- Labels em cascata na esquerda inferior do círculo, borda direita colada no respectivo anel -->
-        <!-- Anel externo (r=234): ponto no quadrante inferior-esquerdo (~135°): x ≈ 280 - 234*cos(38°) ≈ 95 -> right = 560 - 95 = 465 (83%) -->
-        <div id="label-ring-1"
-          style="right: 81.5%; top: 64%;"
-          class="absolute bg-[#170c0c]/95 border border-[#d64a2b] border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
-          <span id="pct-1" class="font-mono text-[#d64a2b] font-bold">0%</span>
-          <span id="nome-1" class="block truncate text-[#ebd6bf]">—</span>
-        </div>
+        <!-- Nós ancorados exatamente na ponta de cada barra:
+             - Telas < lg (tablets e celulares): ocultos (hidden)
+             - Telas lg (desktop médio): viram bolas circulares (w-11 h-11 rounded-full)
+             - Telas xl+ (desktop grande): expandem para caixas completas com nome e percentual -->
+        <a id="label-ring-1"
+          href="projetos.html"
+          style="left: 50%; top: 8.21%;"
+          class="ring-node hidden lg:flex flex-col items-center justify-center xl:items-start xl:justify-start absolute bg-[#170c0c]/95 border-2 border-[#d64a2b] w-11 h-11 rounded-full p-0 xl:w-auto xl:h-auto xl:rounded-lg xl:border xl:border-l-4 xl:px-2.5 xl:py-1 text-center xl:text-left text-[11px] z-30 shadow-[0_0_16px_rgba(214,74,43,0.45)] xl:max-w-[205px]">
+          <span id="pct-1" class="font-mono text-[#d64a2b] font-bold text-[10px] xl:text-[11px] leading-none">0%</span>
+          <span id="nome-1" class="hidden xl:block truncate max-w-[180px] text-[#ebd6bf] mt-0.5">—</span>
+        </a>
 
-        <!-- Anel médio (r=198): mais abaixo e mais à direita para colar no anel médio (~128°) -->
-        <div id="label-ring-2"
-          style="right: 74.5%; top: 73.5%;"
-          class="absolute bg-[#170c0c]/95 border border-[#ebd6bf]/70 border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
-          <span id="pct-2" class="font-mono text-[#ebd6bf] font-bold">0%</span>
-          <span id="nome-2" class="block truncate text-[#ebd6bf]">—</span>
-        </div>
+        <a id="label-ring-2"
+          href="projetos.html"
+          style="left: 50%; top: 14.64%;"
+          class="ring-node hidden lg:flex flex-col items-center justify-center xl:items-start xl:justify-start absolute bg-[#170c0c]/95 border-2 border-[#ebd6bf]/85 w-11 h-11 rounded-full p-0 xl:w-auto xl:h-auto xl:rounded-lg xl:border xl:border-l-4 xl:px-2.5 xl:py-1 text-center xl:text-left text-[11px] z-30 shadow-[0_0_16px_rgba(235,214,191,0.3)] xl:max-w-[205px]">
+          <span id="pct-2" class="font-mono text-[#ebd6bf] font-bold text-[10px] xl:text-[11px] leading-none">0%</span>
+          <span id="nome-2" class="hidden xl:block truncate max-w-[180px] text-[#ebd6bf] mt-0.5">—</span>
+        </a>
 
-        <!-- Anel interno (r=162): ainda mais abaixo e mais à direita para colar no anel interno (~118°) -->
-        <div id="label-ring-3"
-          style="right: 65.5%; top: 82.5%;"
-          class="absolute bg-[#170c0c]/95 border border-[#e07a5f] border-r-4 px-2.5 py-1 rounded-l-md rounded-r-none text-right text-[11px] z-30 shadow-lg max-w-[175px] sm:max-w-[215px]">
-          <span id="pct-3" class="font-mono text-[#e07a5f] font-bold">0%</span>
-          <span id="nome-3" class="block truncate text-[#ebd6bf]">—</span>
-        </div>
+        <a id="label-ring-3"
+          href="projetos.html"
+          style="left: 50%; top: 21.07%;"
+          class="ring-node hidden lg:flex flex-col items-center justify-center xl:items-start xl:justify-start absolute bg-[#170c0c]/95 border-2 border-[#e07a5f] w-11 h-11 rounded-full p-0 xl:w-auto xl:h-auto xl:rounded-lg xl:border xl:border-l-4 xl:px-2.5 xl:py-1 text-center xl:text-left text-[11px] z-30 shadow-[0_0_16px_rgba(224,122,95,0.4)] xl:max-w-[205px]">
+          <span id="pct-3" class="font-mono text-[#e07a5f] font-bold text-[10px] xl:text-[11px] leading-none">0%</span>
+          <span id="nome-3" class="hidden xl:block truncate max-w-[180px] text-[#ebd6bf] mt-0.5">—</span>
+        </a>
 
         <!-- Círculo do Usuário Maior no Centro -->
         <div class="user-center-circle absolute w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full bg-[#170c0c] border-2 border-[#d64a2b] shadow-[0_0_28px_rgba(214,74,43,0.45)] flex flex-col items-center justify-center text-center p-4 z-20">
@@ -183,10 +196,11 @@
   </div>
 
   <script>
+    const raios = { r1: 234, r2: 198, r3: 162 };
     const comprimentos = {
-      r1: 2 * Math.PI * 234,
-      r2: 2 * Math.PI * 198,
-      r3: 2 * Math.PI * 162
+      r1: 2 * Math.PI * raios.r1,
+      r2: 2 * Math.PI * raios.r2,
+      r3: 2 * Math.PI * raios.r3
     };
 
     let usuarioAtual = JSON.parse(localStorage.getItem('solaris_usuario') || 'null') || { id: null, nome: '', email: '', avatar_url: '' };
@@ -207,6 +221,17 @@
       return Math.min(100, Math.round((proj.tarefas_concluidas / proj.tarefas_total) * 100));
     }
 
+    function posicionarNoAnel(elId, raio, pct) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      // SVG rotacionado -90deg: 0% começa no topo (280, 280 - raio) e avança no sentido horário
+      const angulo = (pct / 100) * 2 * Math.PI;
+      const x = 280 + raio * Math.sin(angulo);
+      const y = 280 - raio * Math.cos(angulo);
+      el.style.left = `${(x / 560) * 100}%`;
+      el.style.top = `${(y / 560) * 100}%`;
+    }
+
     function renderAneis() {
       const [p1, p2, p3] = top3Projetos;
       const pct1 = pctProjeto(p1);
@@ -217,9 +242,21 @@
       document.getElementById('ring-2').style.strokeDashoffset = comprimentos.r2 * (1 - pct2 / 100);
       document.getElementById('ring-3').style.strokeDashoffset = comprimentos.r3 * (1 - pct3 / 100);
 
-      document.getElementById('nome-1').textContent = p1 ? `${p1.nome} (${p1.importancia})` : '—';
-      document.getElementById('nome-2').textContent = p2 ? `${p2.nome} (${p2.importancia})` : '—';
-      document.getElementById('nome-3').textContent = p3 ? `${p3.nome} (${p3.importancia})` : '—';
+      posicionarNoAnel('label-ring-1', raios.r1, pct1);
+      posicionarNoAnel('label-ring-2', raios.r2, pct2);
+      posicionarNoAnel('label-ring-3', raios.r3, pct3);
+
+      const texto1 = p1 ? `${p1.nome} (${p1.importancia})` : 'Sem diretiva';
+      const texto2 = p2 ? `${p2.nome} (${p2.importancia})` : 'Sem diretiva';
+      const texto3 = p3 ? `${p3.nome} (${p3.importancia})` : 'Sem diretiva';
+
+      document.getElementById('nome-1').textContent = texto1;
+      document.getElementById('nome-2').textContent = texto2;
+      document.getElementById('nome-3').textContent = texto3;
+
+      document.getElementById('label-ring-1').title = `${pct1}% — ${texto1}`;
+      document.getElementById('label-ring-2').title = `${pct2}% — ${texto2}`;
+      document.getElementById('label-ring-3').title = `${pct3}% — ${texto3}`;
 
       document.getElementById('pct-1').textContent = `${pct1}%`;
       document.getElementById('pct-2').textContent = `${pct2}%`;
