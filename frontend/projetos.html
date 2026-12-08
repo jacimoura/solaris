@@ -101,15 +101,18 @@
     </a>
     <div class="flex items-center gap-3">
       <span class="hidden sm:inline text-xs font-mono text-[#d64a2b]">MATRIZ DE PROJETOS</span>
-      <a href="login.html" onclick="localStorage.removeItem('solaris_usuario')" class="text-[11px] font-mono text-[#d64a2b] hover:underline">
-        ENCERRAR &rarr;
-      </a>
+      <button type="button" onclick="sairConta()" title="Encerrar Sessão" aria-label="Encerrar Sessão" class="w-9 h-9 rounded-full bg-[#0c0505] border border-white/30 hover:border-[#d64a2b] text-white hover:text-[#d64a2b] flex items-center justify-center transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v10" />
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+        </svg>
+      </button>
     </div>
   </header>
 
   <div class="flex-1 flex flex-col relative">
     <main class="flex-1 p-4 md:p-6 w-full flex flex-col justify-between space-y-4">
-      <!-- Cabeçalho Compacto (sem margem esquerda no celular; margens esquerda e direita no desktop/tablet para liberar o menu flutuante) -->
+      <!-- Cabeçalho Compacto -->
       <header class="solar-card rounded-xl px-5 py-3.5 ml-0 mr-24 sm:ml-6 md:ml-10 sm:mr-32 md:mr-36 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-[10px] font-mono uppercase tracking-widest text-[#d64a2b]">Solaris Corp // Arquivo de Diretivas</p>
@@ -167,10 +170,8 @@
             </svg>
           </button>
 
-          <!-- Três Slots Visíveis (Esquerda, Centro em Destaque, Direita) -->
-          <div id="carrossel-pastas" class="flex-1 max-w-6xl flex items-center justify-center gap-2 sm:gap-4 overflow-visible">
-            <!-- Pastas injetadas via JS -->
-          </div>
+          <!-- Três Slots Visíveis -->
+          <div id="carrossel-pastas" class="flex-1 max-w-6xl flex items-center justify-center gap-2 sm:gap-4 overflow-visible"></div>
 
           <!-- Botão Seta Direita -->
           <button
@@ -194,12 +195,6 @@
 
     <!-- Menu Flutuante Lateral Direito Unificado -->
     <aside class="floating-aside fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 bg-[#170c0c] border-2 border-[#d64a2b] rounded-2xl shadow-[0_0_22px_rgba(214,74,43,0.65)] overflow-hidden flex flex-col divide-y divide-[#d64a2b]/40">
-      <a href="projetos.html?nova=1" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
-        <svg class="w-5 h-5 text-[#d64a2b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14" />
-        </svg>
-        <span class="text-[10px] font-semibold leading-tight">nova tarefa</span>
-      </a>
       <a href="inicial.html" class="w-20 sm:w-24 py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 text-center text-[#ebd6bf] hover:bg-[#0c0505] hover:text-[#d64a2b] transition-colors">
         <svg class="w-5 h-5 text-[#ebd6bf]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -298,6 +293,11 @@
       </svg>`
     );
 
+    function sairConta() {
+      localStorage.removeItem('solaris_usuario');
+      window.location.href = 'login.html';
+    }
+
     function apiHeaders() {
       const h = { 'Content-Type': 'application/json' };
       if (usuarioSessao?.id) h['X-User-Id'] = String(usuarioSessao.id);
@@ -346,7 +346,7 @@
           </div>
         </div>
 
-        <!-- Corpo da Pasta (tampa que gira ao abrir) -->
+        <!-- Corpo da Pasta -->
         <div class="folder-cover flex-1 bg-gradient-to-b from-[#221110] to-[#140909] border-2 border-[#d64a2b] rounded-b-2xl rounded-tr-2xl ${ehCentro ? 'p-4 sm:p-5 space-y-4' : 'p-3.5 space-y-3'} flex flex-col justify-between shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
           <div class="relative rounded-xl overflow-hidden border-2 border-[#ebd6bf]/30 shadow-[0_8px_22px_rgba(0,0,0,0.75)] ${ehCentro ? 'h-48 sm:h-56' : 'h-36'} bg-[#0c0505]">
             <img src="${imgSrc}" onerror="this.src='${fallbackSvg}'" alt="${p.nome}" class="w-full h-full object-cover" />
